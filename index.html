@@ -218,7 +218,7 @@ details.howto ul { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 4px;
 <header class="band">
   <div class="wrap">
     <div class="band-top">
-      <h1 class="league"><span class="slash" aria-hidden="true"></span><span id="leagueName">케이지 리그</span></h1>
+      <h1 class="league"><span class="slash" aria-hidden="true"></span><span id="leagueName">GGE</span></h1>
       <div class="band-right">
         <div class="event-tag" id="eventTag">불러오는 중</div>
         <button class="login" id="loginBtn" type="button" hidden>관리자 로그인</button>
@@ -853,6 +853,7 @@ function importPanel(first) {
 }
 
 function start() {
+  window.__started = true;
   setTab(location.hash.slice(1) || "card");
   if (!firebaseConfig || !firebaseConfig.apiKey || String(firebaseConfig.apiKey).includes("여기에")) { configMissing = true; render(); return; }
   const app = initializeApp(firebaseConfig);
@@ -890,6 +891,21 @@ function start() {
   }, () => {});
 }
 start();
+</script>
+<script>
+// If the module above never ran (config.js missing or broken, or the file was opened from disk), say so instead of loading forever.
+setTimeout(function () {
+  if (window.__started) return;
+  var el = document.getElementById("app");
+  var local = location.protocol === "file:";
+  el.innerHTML = "";
+  var box = document.createElement("div");
+  box.className = "empty";
+  box.textContent = local
+    ? "파일을 컴퓨터에서 바로 열면 동작하지 않아요. GitHub Pages 주소(https://아이디.github.io/저장소이름/)로 열어 주세요."
+    : "사이트를 시작하지 못했어요. config.js가 index.html과 같은 위치에 올라가 있는지, 내용에 오타나 Firebase 예제 코드(import 줄)가 섞여 있지 않은지 확인해 주세요.";
+  el.appendChild(box);
+}, 6000);
 </script>
 </body>
 </html>
