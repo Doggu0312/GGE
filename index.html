@@ -210,6 +210,20 @@ details.howto ul { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 4px;
 .hf-photo.red { left: 0; -webkit-mask-image: linear-gradient(to right, #000 50%, transparent 98%); mask-image: linear-gradient(to right, #000 50%, transparent 98%); }
 .hf-photo.blue { right: 0; -webkit-mask-image: linear-gradient(to left, #000 50%, transparent 98%); mask-image: linear-gradient(to left, #000 50%, transparent 98%); }
 .hf-photo img { width: 100%; height: 100%; object-fit: cover; object-position: center 18%; }
+.hf-photo.body { align-items: flex-end; }
+.hf-photo.body img { object-fit: contain; object-position: center bottom; height: 94%; margin-top: auto; filter: drop-shadow(0 0 24px rgba(0,0,0,.55)); }
+.hf-photo.red.body { -webkit-mask-image: linear-gradient(to right, #000 70%, transparent 100%); mask-image: linear-gradient(to right, #000 70%, transparent 100%); }
+.hf-photo.blue.body { -webkit-mask-image: linear-gradient(to left, #000 70%, transparent 100%); mask-image: linear-gradient(to left, #000 70%, transparent 100%); }
+.photo-panel { flex-basis: 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; padding: 10px; background: var(--surface-2); border-radius: 6px; }
+.photo-slot { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: center; min-width: 0; }
+.photo-slot .prev { width: 64px; height: 64px; border-radius: 8px; overflow: hidden; background: var(--surface); border: 1px dashed var(--line); display: grid; place-items: center; color: var(--muted); font-size: 11px; text-align: center; }
+.photo-slot .prev.tall { height: 96px; background: repeating-conic-gradient(var(--surface) 0 25%, var(--surface-2) 0 50%) 0 0 / 12px 12px; }
+.photo-slot .prev img { width: 100%; height: 100%; object-fit: cover; }
+.photo-slot .prev.tall img { object-fit: contain; object-position: center bottom; }
+.photo-slot b { font-size: 13px; }
+.photo-slot p { margin: 2px 0 6px; font-size: 12px; color: var(--muted); }
+.cb-figure { height: clamp(150px, 36vh, 360px); display: flex; justify-content: center; }
+.cb-figure img { height: 100%; width: auto; max-width: 80vw; object-fit: contain; filter: drop-shadow(0 0 30px var(--cc)); }
 .hf-photo .ph { font-family: var(--f-display); font-size: clamp(140px, 26vw, 300px); line-height: 1; opacity: .16; }
 .hf-shade { position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, rgba(6,7,10,.94) 0%, rgba(6,7,10,.35) 48%, rgba(6,7,10,.6) 100%); }
 .hf-content { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; padding: 18px clamp(14px, 3vw, 28px) 20px; }
@@ -325,6 +339,8 @@ details.howto ul { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 4px;
   .celebrate.ko .cb-inner { animation: shake .45s .55s both; }
   .celebrate .cb-belt { animation: drop .8s .35s both; }
   .celebrate .cb-name { animation: rise .5s .45s both; }
+  .celebrate .cb-figure { animation: slideL .7s cubic-bezier(.16,.85,.2,1) .15s both; }
+  .celebrate.blue .cb-figure { animation-name: slideR; }
   .celebrate .cb-sub { animation: rise .5s .6s both; }
 }
 .empty { padding: 28px 16px; text-align: center; color: var(--muted); background: var(--surface); border: 1px dashed var(--line); border-radius: 8px; }
@@ -700,34 +716,51 @@ function avatar(id, size) {
   return el;
 }
 // Shrink to 640px on the long side, JPEG, so it fits in a Firestore document.
-async function shrink(file) {
+// Images are stored inside Firestore documents (max 1 MiB), so shrink them first.
+// "face": square-ish profile, JPEG.  "body": full-body banner, keeps transparency (WebP/PNG) when the file has it.
+const BODY = "__body";
+const photoKey = (fid, kind) => kind === "body" ? fid + BODY : fid;
+const imgOf = key => { const v = photos[key]; return typeof v === "string" && v.startsWith("data:image/") ? v : null; };
+const faceOf = fid => imgOf(fid);
+const bodyOf = fid => imgOf(fid + BODY);
+async function shrink(file, kind) {
   const bmp = await createImageBitmap(file);
-  const scale = Math.min(1, 640 / Math.max(bmp.width, bmp.height));
-  const c = document.createElement("canvas");
-  c.width = Math.round(bmp.width * scale); c.height = Math.round(bmp.height * scale);
-  c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
-  return c.toDataURL("image/jpeg", 0.85);
+  const alpha = kind === "body" && /png|webp|gif/.test(file.type);
+  let max = kind === "body" ? 1200 : 640;
+  for (let tries = 0; tries < 5; tries++) {
+    const scale = Math.min(1, max / Math.max(bmp.width, bmp.height));
+    const c = document.createElement("canvas");
+    c.width = Math.round(bmp.width * scale); c.height = Math.round(bmp.height * scale);
+    c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+    let data;
+    if (alpha) {
+      data = c.toDataURL("image/webp", 0.86);
+      if (!data.startsWith("data:image/webp")) data = c.toDataURL("image/png");
+    } else data = c.toDataURL("image/jpeg", 0.85);
+    if (data.length < 900000) return data;
+    max = Math.round(max * 0.78);
+  }
+  throw new Error("too_large");
 }
-async function uploadPhoto(fid, file) {
+async function uploadPhoto(fid, file, kind) {
   if (!isAdmin || !file || busy) return;
   if (!/^image\//.test(file.type)) { toast("이미지 파일을 골라 주세요.", true); return; }
   busy = true; render();
   try {
     let data;
-    try { data = await shrink(file); } catch (_) { throw new Error("decode"); }
-    if (data.length > 700000) throw new Error("too_large");
+    try { data = await shrink(file, kind); } catch (e) { throw new Error(e && e.message === "too_large" ? "too_large" : "decode"); }
     const b = writeBatch(db);
-    b.set(doc(db, "photos", fid), { data, at: Date.now() });
+    b.set(doc(db, "photos", photoKey(fid, kind)), { data, at: Date.now() });
     await b.commit();
-    toast(`${fighter(fid).name} 선수 사진을 바꿨어요.`);
+    toast(`${fighter(fid).name} 선수 ${kind === "body" ? "전신" : "얼굴"} 사진을 바꿨어요.`);
   } catch (e) {
     toast(e && e.message === "too_large" ? "사진이 너무 커요. 다른 사진을 골라 주세요." : e && e.message === "decode" ? "이 사진 파일을 읽지 못했어요. JPG나 PNG로 다시 시도해 주세요." : errMsg(e, "사진을 올리지 못했어요."), true);
   } finally { busy = false; render(); }
 }
-async function removePhoto(fid) {
+async function removePhoto(fid, kind) {
   if (!isAdmin || busy) return;
   busy = true; render();
-  try { const b = writeBatch(db); b.delete(doc(db, "photos", fid)); await b.commit(); toast("사진을 지웠어요."); }
+  try { const b = writeBatch(db); b.delete(doc(db, "photos", photoKey(fid, kind))); await b.commit(); toast(`${kind === "body" ? "전신" : "얼굴"} 사진을 지웠어요.`); }
   catch (e) { toast(errMsg(e, "사진을 지우지 못했어요."), true); }
   finally { busy = false; render(); }
 }
@@ -898,9 +931,9 @@ function actionsEl(b, c) {
   return box;
 }
 function heroPhoto(id, side) {
-  const src = photos[id], f = fighter(id);
-  return h("div", { class: "hf-photo " + side, "aria-hidden": "true" },
-    typeof src === "string" && src.startsWith("data:image/") ? h("img", { src, alt: "" }) : h("span", { class: "ph", text: (f.name || "?").charAt(0) }));
+  const body = bodyOf(id), face = faceOf(id), f = fighter(id);
+  return h("div", { class: "hf-photo " + side + (body ? " body" : ""), "aria-hidden": "true" },
+    body || face ? h("img", { src: body || face, alt: "" }) : h("span", { class: "ph", text: (f.name || "?").charAt(0) }));
 }
 function heroEl(c, n) {
   const b = c.list.find(x => x.id === c.main);
@@ -1080,6 +1113,23 @@ function viewResults() {
 
 /* --- admin --- */
 function field(label, input) { return h("div", { class: "field" }, h("label", { for: input.id, text: label }), input); }
+function photoSlot(fid, kind) {
+  const f = fighter(fid), src = kind === "body" ? bodyOf(fid) : faceOf(fid);
+  const input = h("input", { type: "file", id: `ph-${kind}-${fid}`, accept: "image/jpeg,image/png,image/webp,image/gif", disabled: busy || !confirmed,
+    "aria-label": `${f.name} ${kind === "body" ? "전신" : "얼굴"} 사진 올리기`,
+    onchange: e => { const file = e.target.files && e.target.files[0]; e.target.value = ""; uploadPhoto(fid, file, kind); } });
+  return h("div", { class: "photo-slot" },
+    h("div", { class: "prev" + (kind === "body" ? " tall" : "") }, src ? h("img", { src, alt: "" }) : (kind === "body" ? "전신" : "얼굴")),
+    h("div", null,
+      h("b", { text: kind === "body" ? "배너용 전신 사진" : "프로필용 얼굴 사진" }),
+      h("p", { text: kind === "body" ? "메인 이벤트 배너와 승리 연출에 써요. 세로로 긴 사진, 배경을 지운 PNG면 더 멋져요." : "카드, 랭킹, 명단에 써요. 얼굴이 가운데 오는 사진이 좋아요." }),
+      h("div", { class: "row" },
+        h("label", { class: "btn small photo-btn" + (src ? "" : " primary"), "aria-disabled": String(busy || !confirmed) }, src ? "바꾸기" : "올리기", input),
+        src ? h("button", { class: "btn small", disabled: busy || !confirmed, onclick: () => removePhoto(fid, kind), text: "지우기" }) : null)));
+}
+function photoPanel(fid) {
+  return h("div", { class: "photo-panel" }, photoSlot(fid, "face"), photoSlot(fid, "body"));
+}
 function viewAdmin() {
   const out = [h("div", { class: "sec-head" }, h("h2", { text: "관리" }), h("span", { class: "sub", text: "관리자 계정으로 로그인했을 때만 보여요" }))];
   const grid = h("div", { class: "admin-grid" });
@@ -1119,16 +1169,15 @@ function viewAdmin() {
       avatar(id, "sm"),
       h("span", { class: "n", text: `${f.name} (${recStr(f)})` }),
       h("span", { class: "acts" },
-      h("label", { class: "btn small photo-btn", "aria-disabled": String(busy || !confirmed) },
-        photos[id] ? "사진 변경" : "사진",
-        h("input", { type: "file", id: "ph-" + id, accept: "image/jpeg,image/png,image/webp,image/gif", disabled: busy || !confirmed, "aria-label": `${f.name} 사진 올리기`,
-          onchange: e => { const file = e.target.files && e.target.files[0]; e.target.value = ""; uploadPhoto(id, file); } })),
-      photos[id] ? h("button", { class: "btn small", disabled: busy || !confirmed, onclick: () => removePhoto(id), text: "사진 삭제" }) : null,
+      h("button", { class: "btn small", "aria-expanded": String(ui.photoOpen === id), "aria-pressed": String(ui.photoOpen === id),
+        onclick: () => { ui.photoOpen = ui.photoOpen === id ? null : id; render(); },
+        text: `사진 ${(faceOf(id) ? 1 : 0) + (bodyOf(id) ? 1 : 0)}/2` }),
       id === st.champ ? h("span", { class: "belt", text: "챔피언" }) : h("button", { class: "btn small", disabled: busy || !confirmed, onclick: () => commit(Core.setChampion(state, ui.div, id), null, `${f.name} 선수를 챔피언으로 지정했어요.`), text: "챔피언 지정" }),
       id === st.interim ? h("span", { class: "rk interim", text: "잠정" }) : (st.champ && id !== st.champ ? h("button", { class: "btn small", disabled: busy || !confirmed, onclick: () => commit(Core.setInterim(state, ui.div, id), null, `${f.name} 선수를 잠정 챔피언으로 지정했어요.`), text: "잠정 지정" }) : null),
       ui.confirm === confirmKey
-        ? h("button", { class: "btn small danger", disabled: busy, onclick: () => { ui.confirm = null; commit(Core.removeFighters(state, [id]), null, `${f.name} 선수를 뺐어요.`, b => { if (photos[id]) b.delete(doc(db, "photos", id)); }); }, text: "정말 삭제" })
-        : h("button", { class: "btn small danger", disabled: busy || !confirmed, onclick: () => { ui.confirm = confirmKey; render(); }, text: "삭제" }))));
+        ? h("button", { class: "btn small danger", disabled: busy, onclick: () => { ui.confirm = null; commit(Core.removeFighters(state, [id]), null, `${f.name} 선수를 뺐어요.`, b => { if (photos[id]) b.delete(doc(db, "photos", id)); if (photos[id + BODY]) b.delete(doc(db, "photos", id + BODY)); }); }, text: "정말 삭제" })
+        : h("button", { class: "btn small danger", disabled: busy || !confirmed, onclick: () => { ui.confirm = confirmKey; render(); }, text: "삭제" })),
+      ui.photoOpen === id ? photoPanel(id) : null));
   });
   grid.append(h("div", { class: "panel" }, h("h3", { text: "선수 명단" }),
     h("div", { class: "chips" }, state.divisions.map(d => h("button", { class: "chip", "aria-pressed": String(d.id === ui.div), onclick: () => { ui.div = d.id; render(); }, text: d.name }))),
@@ -1190,7 +1239,10 @@ function celebrate(r) {
   const sub = draw ? "무승부" : champ ? (r.newInterim ? "새 잠정 챔피언" : r.unified ? "통합 챔피언" : "AND NEW · 새 챔피언")
     : `${r.methodLabel}${r.round ? ` · ${r.round}R` : ""} 승리${r.defense ? " · 타이틀 방어" : ""}`;
   const ov = h("div", { class: `celebrate ${champ ? "champ" : draw ? "draw" : r.outcome}${r.method === "KO" ? " ko" : ""}`, role: "status" },
-    h("div", { class: "cb-inner" }, h("div", { class: "cb-big", text: big }),
+    h("div", { class: "cb-inner" },
+      !draw && (bodyOf(r.outcome === "red" ? r.red : r.blue) || faceOf(r.outcome === "red" ? r.red : r.blue))
+        ? h("div", { class: "cb-figure" }, h("img", { src: bodyOf(r.outcome === "red" ? r.red : r.blue) || faceOf(r.outcome === "red" ? r.red : r.blue), alt: "" })) : null,
+      h("div", { class: "cb-big", text: big }),
       champ ? h("div", { class: "cb-belt" }, beltSvg(r.newInterim ? "silver" : "gold")) : null,
       h("div", { class: "cb-name", text: name }), h("div", { class: "cb-sub", text: sub })));
   const close = () => { ov.classList.add("out"); setTimeout(() => ov.remove(), 450); };
