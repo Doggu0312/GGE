@@ -527,6 +527,37 @@ details.howto ul { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 4px;
   .hero-fight.co .hf-name b { font-size: clamp(20px, 6vw, 30px); }
 }
 @media (prefers-reduced-motion: reduce) { .pf-rays { animation: none; } .pf-photo img { transition: none; } }
+
+/* ---------- BGG ---------- */
+.tag.bgg { background: #0B0C0F; color: #F3CD6B; border: 1px solid #C01F33; letter-spacing: .04em; }
+.bout.bgg { border-color: #C01F33; box-shadow: 0 0 0 1px #C01F33 inset, 0 8px 24px rgba(192,31,51,.18); }
+.bout.bgg .bout-meta { background: #0B0C0F; color: #F3CD6B; }
+.bout.bgg .bout-meta .belt { color: #FF5D72; }
+.hero-fight.bgg::before { background: radial-gradient(60% 90% at 50% 100%, rgba(255,80,20,.45), transparent 70%), radial-gradient(55% 85% at 0% 65%, rgba(200, 30, 50, .6), transparent 72%), radial-gradient(55% 85% at 100% 65%, rgba(200, 30, 50, .45), transparent 72%), repeating-linear-gradient(115deg, rgba(255,255,255,.025) 0 2px, transparent 2px 14px); }
+.hero-fight.bgg .hf-tag { border-color: #FF5D72; color: #FF8A98; }
+.hf-title.bgg { color: #FF8A98; text-shadow: 0 0 14px rgba(255,60,80,.6); }
+.bgg-block { position: relative; overflow: hidden; display: grid; grid-template-columns: auto 1fr auto; gap: 16px; align-items: center; padding: 18px; border-radius: 10px; margin-bottom: 12px; color: #F4F5F7;
+  background: radial-gradient(70% 140% at 0% 100%, rgba(200,30,50,.55), transparent 65%), radial-gradient(60% 120% at 100% 0%, rgba(255,120,30,.25), transparent 65%), linear-gradient(140deg, #16181E, #07080A); border: 1px solid #C01F33; box-shadow: 0 10px 30px rgba(192,31,51,.25); }
+.bgg-block > div { min-width: 0; }
+.bgg-block .eyebrow { color: #FF8A98; }
+.bgg-block .fname { font-family: var(--f-display); font-size: clamp(24px, 5vw, 34px); line-height: 1.1; overflow-wrap: anywhere; }
+.bgg-block .nick, .bgg-block .rec { color: #C9CED6; }
+.bgg-block .side { text-align: right; }
+.bgg-block .belt-side svg { display: block; width: 130px; height: auto; margin-left: auto; margin-bottom: 6px; filter: drop-shadow(0 4px 12px rgba(0,0,0,.6)); }
+.bgg-block .avatar.xl { border-color: #C01F33; color: #FF8A98; background: #0B0C0F; }
+.bgg-block::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(100deg, transparent 30%, rgba(255,90,100,.18) 50%, transparent 70%); background-size: 250% 100%; animation: bggSweep 5s linear infinite; }
+.bgg-panel { border-color: #C01F33; }
+.bgg-now { display: flex; gap: 12px; align-items: center; padding: 10px; border-radius: 8px; background: #0B0C0F; color: #F4F5F7; }
+.bgg-now .belt-side svg { width: 110px; height: auto; display: block; }
+.bgg-now .eyebrow { color: #FF8A98; }
+.bgg-now .sub { color: #C9CED6; }
+.pf-back.t-bgg { --pc: #FF4D5E; --pc2: rgba(230,40,55,.6); }
+.pf-rank.bgg { background: #0B0C0F; color: #F3CD6B; border: 1px solid #FF4D5E; margin-right: 6px; }
+.pf-belt { display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }
+.celebrate.bggc { --cb: rgba(230,40,50,.6); --cc: #FF4D5E; }
+@keyframes bggSweep { from { background-position: 150% 0; } to { background-position: -150% 0; } }
+@media (max-width: 560px) { .bgg-block { grid-template-columns: auto 1fr; } .bgg-block .side { grid-column: 1 / -1; text-align: left; display: flex; gap: 12px; align-items: center; } .bgg-block .belt-side svg { margin: 0; width: 110px; } }
+@media (prefers-reduced-motion: reduce) { .bgg-block::after { animation: none; } }
 </style>
 </head>
 <body>
@@ -567,7 +598,9 @@ const Core = (() => {
     { id: "SD", label: "판정 2-1", k: 0.8 },
     { id: "DQ", label: "실격", k: 0.6 },
   ];
-  const TITLE_LABEL = { undisputed: "타이틀전", vacant: "공석 타이틀 결정전", interim: "잠정 타이틀전", unification: "통합 타이틀전" };
+  const TITLE_LABEL = { undisputed: "타이틀전", vacant: "공석 타이틀 결정전", interim: "잠정 타이틀전", unification: "통합 타이틀전", bgg: "BGG 타이틀전" };
+  // BGG (Baddest GguGgu): a league-wide belt outside the divisions. Bouts carry div "bgg".
+  const BGG = "bgg", BGG_NAME = "BGG 챔피언십";
   const methodById = Object.fromEntries(METHODS.map(m => [m.id, m]));
   const BASE_K = 32, START = 1500;
   const clone = o => JSON.parse(JSON.stringify(o));
@@ -588,6 +621,7 @@ const Core = (() => {
       }
       if (!d.championId) d.champOut = false;
     }
+    if (s.bgg && s.bgg.holder && !s.fighters[s.bgg.holder]) { s.bgg.holder = null; s.bgg.defenses = 0; }
   }
   function standings(s, div) {
     const d = s.divisions.find(x => x.id === div);
@@ -678,7 +712,7 @@ const Core = (() => {
     const bouts = s.bouts.filter(b => b.event === n);
     const r = id => { const x = rankOf(s, id); return x == null ? 99 : x < 0 ? 0.5 : x; };
     const best = b => Math.min(r(b.red), r(b.blue));
-    const tw = b => ({ unification: 4, undisputed: 3, vacant: 3, interim: 2 }[titleType(b)] || 0);
+    const tw = b => ({ bgg: 5, unification: 4, undisputed: 3, vacant: 3, interim: 2 }[titleType(b)] || 0);
     bouts.sort((a, b) => (tw(b) - tw(a)) || (best(a) - best(b)));
     const e = (s.events && s.events[n]) || {};
     const has = id => bouts.some(b => b.id === id);
@@ -697,19 +731,20 @@ const Core = (() => {
     if (i < 0) throw new Error("이미 처리된 경기예요.");
     const b = s.bouts[i];
     const R = s.fighters[b.red], B = s.fighters[b.blue];
+    const isBgg = b.div === BGG;
     const d = s.divisions.find(x => x.id === b.div);
     const type = titleType(b);
     const at = Date.now();
     const c = card(s, b.event);
     const rec = {
       id: "r" + at.toString(36) + Math.random().toString(36).slice(2, 5),
-      boutId: b.id, event: b.event, eventName: eventName(s, b.event), div: b.div, divName: d ? d.name : "",
+      boutId: b.id, event: b.event, eventName: eventName(s, b.event), div: b.div, divName: isBgg ? BGG_NAME : d ? d.name : "", bgg: isBgg || undefined,
       title: !!type, titleType: type, slot: c.main === b.id ? "main" : c.coMain === b.id ? "coMain" : null,
       red: b.red, blue: b.blue, redName: R.name, blueName: B.name,
       redRank: rankOf(s, b.red), blueRank: rankOf(s, b.blue), outcome, at,
-      prevChampId: d ? (d.championId || null) : null,
+      prevChampId: isBgg ? ((s.bgg && s.bgg.holder) || null) : d ? (d.championId || null) : null,
     };
-    markPrev(s, b.div);
+    if (isBgg) { markPrev(s, R.div); if (B.div !== R.div) markPrev(s, B.div); } else markPrev(s, b.div);
     if (outcome === "cancel") {
       R.avoid = b.blue; B.avoid = b.red;
     } else {
@@ -728,7 +763,13 @@ const Core = (() => {
       }
       R.avoid = b.blue; B.avoid = b.red;
       Object.assign(rec, { method: m ? m.id : null, methodLabel: m ? m.label : "무승부", round: round || null, delta });
-      if (type && d && outcome !== "draw") {
+      if (isBgg && outcome !== "draw") {
+        const wid = outcome === "red" ? b.red : b.blue;
+        s.bgg = s.bgg || { holder: null, defenses: 0 };
+        if (wid === s.bgg.holder) { s.bgg.defenses = (s.bgg.defenses || 0) + 1; rec.defense = true; }
+        else { s.bgg.holder = wid; s.bgg.defenses = 0; rec.newChamp = true; }
+        rec.bggDefenses = s.bgg.defenses;
+      } else if (type && d && outcome !== "draw") {
         const wid = outcome === "red" ? b.red : b.blue;
         if (type === "interim") {
           if (wid === d.interimId) { d.interimDefenses = (d.interimDefenses || 0) + 1; rec.interimDefense = true; }
@@ -838,6 +879,32 @@ const Core = (() => {
     return bump(s);
   }
   function rename(s0, name) { const s = clone(s0); s.name = name; return bump(s); }
+  // Book a BGG title fight between any two fighters (any division). Their other bouts are dropped and re-paired.
+  function bookBgg(s0, a, b, next, rounds) {
+    const s = clone(s0);
+    if (!s.fighters[a] || !s.fighters[b] || a === b) throw new Error("서로 다른 두 선수를 골라 주세요.");
+    const holder = s.bgg && s.bgg.holder;
+    const [red, blue] = b === holder ? [b, a] : [a, b];
+    dropBouts(s, x => x.div === BGG || x.red === a || x.blue === a || x.red === b || x.blue === b);
+    const ev = next ? s.eventNo + 1 : s.eventNo;
+    s.bouts.push({ id: newId("b"), div: BGG, red, blue, title: true, titleType: BGG, rounds: rounds || 5, event: ev, createdAt: Date.now() });
+    s.events = s.events || {};
+    const e = Object.assign({}, s.events[ev]);
+    s.events[ev] = e;
+    matchmake(s);
+    return bump(s);
+  }
+  function setBgg(s0, fid) {
+    const s = clone(s0);
+    s.bgg = { holder: fid && s.fighters[fid] ? fid : null, defenses: 0 };
+    return bump(s);
+  }
+  function cancelBgg(s0) {
+    const s = clone(s0);
+    dropBouts(s, x => x.div === BGG);
+    matchmake(s);
+    return bump(s);
+  }
   const PROFILE_KEYS = ["name", "nick", "country", "style", "stance", "height", "reach", "age", "team", "bio"];
   function setProfile(s0, fid, p) {
     const s = clone(s0), f = s.fighters[fid];
@@ -858,7 +925,7 @@ const Core = (() => {
   }
   return { METHODS, TITLE_LABEL, methodById, START, clone, titleType, emptyState, standings, rankOf, matchmake, card, eventName, applyResult,
            addFighter, removeFighters, addDivision, removeDivision, setChampion, setInterim, setChampOut, setEventName, setSlot,
-           setPhoto, rename, setProfile, rematch, rebuildNext };
+           setPhoto, rename, setProfile, rematch, rebuildNext, bookBgg, setBgg, cancelBgg, BGG, BGG_NAME };
 })();
 if (typeof module !== "undefined") module.exports = Core;
 </script>
@@ -924,7 +991,7 @@ const Writer = (() => {
     const time = isKO || isSUB ? (opts.time && /^\d{1,2}:\d{2}$/.test(opts.time) ? opts.time : randomTime(round, tags.has("순식간"))) : null;
     const T = time ? timeKo(time) : "";
     const ev = ctx.eventName, div = ctx.divName;
-    const titleName = { undisputed: `${div} 타이틀전`, vacant: `${div} 공석 타이틀 결정전`, interim: `${div} 잠정 타이틀전`, unification: `${div} 통합 타이틀전` }[ctx.titleType] || "";
+    const titleName = { undisputed: `${div} 타이틀전`, vacant: `${div} 공석 타이틀 결정전`, interim: `${div} 잠정 타이틀전`, unification: `${div} 통합 타이틀전`, bgg: "BGG(Baddest GguGgu) 타이틀전" }[ctx.titleType] || "";
     const slot = ctx.slot === "main" ? "메인 이벤트" : ctx.slot === "coMain" ? "코메인 이벤트" : "";
     const where = [ev, slot].filter(Boolean).join(" ");
     const Wn = W.name, Ln = L.name;
@@ -975,6 +1042,8 @@ const Writer = (() => {
       : isDQ ? `${Ln} 반칙패로 승리`
       : pick([`${j(Ln, "과/와")} ${totalMin}분 혈투 끝 판정승`, `${Ln} 상대 ${ctx.methodLabel} 승`]);
     if (ctx.unified) headline = `통합 챔피언 ${Wn}! ${short}`;
+    else if (ctx.bgg && ctx.newChamp) headline = pick([`가장 나쁜 꾸꾸는 ${Wn}! BGG 벨트 품었다 — ${short}`, `BGG 왕좌의 주인은 ${Wn} — ${short}`]);
+    else if (ctx.bgg && ctx.defense) headline = `여전히 가장 나쁜 꾸꾸, ${Wn} BGG 벨트 사수 — ${short}`;
     else if (ctx.newChamp) headline = pick([`새 왕의 탄생! ${Wn}, ${short}`, `${div} 새 챔피언 ${Wn} — ${short}`]);
     else if (ctx.defense) headline = `${Wn}, 벨트 지켰다 — ${short}`;
     else if (ctx.newInterim) headline = `잠정 왕좌는 ${Wn}의 것 — ${short}`;
@@ -1033,6 +1102,8 @@ const Writer = (() => {
     const after = [];
     after.push(`이날 승리로 ${Wn}의 전적은 ${W.recAfter}${jong(W.recAfter) ? "이" : "가"} 됐다.` + (W.streak >= 2 ? ` ${W.streak}연승 행진이다.` : ""));
     if (ctx.unified) after.push(`${j(Wn, "은/는")} 이번 승리로 ${div}의 정식 벨트와 잠정 벨트를 하나로 합쳤다. 이제 ${div}에서 ${Wn}의 이름 앞에 '잠정'이라는 말은 붙지 않는다.`);
+    else if (ctx.bgg && ctx.newChamp) after.push(`${j(Wn, "은/는")} 체급을 가리지 않는 BGG(Baddest GguGgu) 챔피언에 올랐다. 리그에서 가장 '나쁜' 꾸꾸에게만 허락되는 검은 벨트가 ${Wn}의 허리에 감기자 관중석에서는 야유와 환호가 동시에 터졌다.`);
+    else if (ctx.bgg && ctx.defense) after.push(`${ctx.defenses ? ctx.defenses + "차 방어에 성공한" : "BGG 벨트를 지켜낸"} ${j(Wn, "은/는")} 여전히 이 리그에서 가장 나쁜 꾸꾸임을 증명했다.`);
     else if (ctx.newChamp) after.push(`${j(Wn, "은/는")} ${div} 새 챔피언에 오르며 허리에 벨트를 감았다. 케이지 위에서 벨트를 건네받은 ${j(Wn, "은/는")} 한동안 말을 잇지 못했다.`);
     else if (ctx.defense) after.push(`${ctx.defenses ? `${ctx.defenses}차 방어에 성공한` : "타이틀을 지켜낸"} ${j(Wn, "은/는")} ${div} 정상의 자리를 다시 한 번 확인했다.`);
     else if (ctx.newInterim) after.push(`${j(Wn, "은/는")} ${div} 잠정 챔피언에 올랐다. 정식 챔피언이 복귀하면 통합 타이틀전이 기다린다.`);
@@ -1043,7 +1114,8 @@ const Writer = (() => {
     // ---------- quotes ----------
     const quotes = [];
     if (opts.quotes !== false) {
-      const wq = ctx.newChamp || ctx.unified ? pick(["이 벨트를 위해 모든 걸 걸었습니다. 이제 이건 제 겁니다.", "어릴 때부터 꿈꾸던 순간입니다. 누구든 도전하세요. 다 받아주겠습니다."])
+      const wq = ctx.bgg && (ctx.newChamp || ctx.defense) ? pick(["체급? 랭킹? 그런 건 상관없어요. 여기서 제일 나쁜 놈은 저예요.", "이 검은 벨트는 제일 거친 놈 거예요. 가져가고 싶으면 와서 뺏어 보세요.", "착하게 싸우는 법은 몰라요. 그래서 이 벨트가 제 거죠."])
+        : ctx.newChamp || ctx.unified ? pick(["이 벨트를 위해 모든 걸 걸었습니다. 이제 이건 제 겁니다.", "어릴 때부터 꿈꾸던 순간입니다. 누구든 도전하세요. 다 받아주겠습니다."])
         : ctx.defense ? pick(["벨트는 아직 내려놓을 생각이 없습니다. 다음 도전자 누구입니까?", "챔피언은 증명하는 자리입니다. 오늘 또 증명했습니다."])
         : isKO ? pick([`${move} 하나만 노렸습니다. 연습에서 수천 번 던진 거예요.`, "들어오는 게 보였어요. 그 순간 끝났다고 생각했습니다.", `${Ln} 선수는 단단했어요. 그래서 정확하게 맞혀야 했습니다.`])
         : isSUB ? pick([`${j(sub, "은/는")} 제 주특기입니다. 잡는 순간 끝이라고 확신했어요.`, "그라운드로 가면 이긴다고 생각했습니다. 계획대로였어요."])
@@ -1157,33 +1229,34 @@ const escXml = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&l
 let beltSeq = 0;
 // Championship belt drawn in SVG: leather strap, side plates with corner-colored gems, a center medallion.
 function beltSvg(kind) {
-  const n = ++beltSeq, silver = kind === "silver";
-  const g1 = silver ? "#F4F6F8" : "#FFE9A8", g2 = silver ? "#AEB6C1" : "#D9A93A", g3 = silver ? "#6E7681" : "#8C6414";
-  const label = escXml((state && state.name ? state.name : "GGE").slice(0, 8));
-  const sub = silver ? "INTERIM" : "CHAMPION";
+  const n = ++beltSeq, silver = kind === "silver", bgg = kind === "bgg";
+  const g1 = bgg ? "#5B606B" : silver ? "#F4F6F8" : "#FFE9A8", g2 = bgg ? "#23262D" : silver ? "#AEB6C1" : "#D9A93A", g3 = bgg ? "#07080A" : silver ? "#6E7681" : "#8C6414";
+  const ink = bgg ? "#F3CD6B" : g3, rim = bgg ? "#D9A93A" : g3, star = bgg ? "#E5384E" : g3;
+  const label = bgg ? "BGG" : escXml((state && state.name ? state.name : "GGE").slice(0, 8));
+  const sub = bgg ? "BADDEST" : silver ? "INTERIM" : "CHAMPION";
   const span = document.createElement("span");
   span.className = "belt-svg";
-  span.innerHTML = `<svg viewBox="0 0 300 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${silver ? "잠정 챔피언 벨트" : "챔피언 벨트"}">
+  span.innerHTML = `<svg viewBox="0 0 300 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${bgg ? "BGG 챔피언 벨트" : silver ? "잠정 챔피언 벨트" : "챔피언 벨트"}">
   <defs>
     <linearGradient id="bm${n}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${g1}"/><stop offset=".5" stop-color="${g2}"/><stop offset="1" stop-color="${g3}"/></linearGradient>
-    <linearGradient id="bl${n}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2A2420"/><stop offset=".5" stop-color="#151110"/><stop offset="1" stop-color="#0A0807"/></linearGradient>
+    <linearGradient id="bl${n}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${bgg ? "#3A0E14" : "#2A2420"}"/><stop offset=".5" stop-color="${bgg ? "#1A0508" : "#151110"}"/><stop offset="1" stop-color="#0A0807"/></linearGradient>
     <radialGradient id="bg${n}" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="${g1}"/><stop offset=".55" stop-color="${g2}"/><stop offset="1" stop-color="${g3}"/></radialGradient>
   </defs>
   <rect x="4" y="34" width="292" height="52" rx="12" fill="url(#bl${n})"/>
-  <path d="M14 41 H286 M14 79 H286" stroke="${g2}" stroke-opacity=".55" stroke-width="1.2" stroke-dasharray="4 3" fill="none"/>
+  <path d="M14 41 H286 M14 79 H286" stroke="${bgg ? "#D9A93A" : g2}" stroke-opacity=".55" stroke-width="1.2" stroke-dasharray="4 3" fill="none"/>
   <g>
-    <rect x="34" y="38" width="38" height="44" rx="7" fill="url(#bm${n})" stroke="${g3}" stroke-width="1.5"/>
-    <circle cx="53" cy="60" r="7" fill="#C01F33" stroke="${g1}" stroke-width="2"/>
-    <rect x="228" y="38" width="38" height="44" rx="7" fill="url(#bm${n})" stroke="${g3}" stroke-width="1.5"/>
-    <circle cx="247" cy="60" r="7" fill="#1F4BB0" stroke="${g1}" stroke-width="2"/>
+    <rect x="34" y="38" width="38" height="44" rx="7" fill="url(#bm${n})" stroke="${rim}" stroke-width="1.5"/>
+    <circle cx="53" cy="60" r="7" fill="#C01F33" stroke="${bgg ? "#D9A93A" : g1}" stroke-width="2"/>
+    <rect x="228" y="38" width="38" height="44" rx="7" fill="url(#bm${n})" stroke="${rim}" stroke-width="1.5"/>
+    <circle cx="247" cy="60" r="7" fill="${bgg ? "#C01F33" : "#1F4BB0"}" stroke="${bgg ? "#D9A93A" : g1}" stroke-width="2"/>
   </g>
   <g>
-    <path d="M150 4 L196 16 L214 60 L196 104 L150 116 L104 104 L86 60 L104 16 Z" fill="url(#bm${n})" stroke="${g3}" stroke-width="2"/>
-    <circle cx="150" cy="60" r="40" fill="url(#bg${n})" stroke="${g3}" stroke-width="2"/>
-    <circle cx="150" cy="60" r="33" fill="none" stroke="${g3}" stroke-width="1.2" stroke-dasharray="2 2.5"/>
-    <path d="M150 26 l3 6.5 7 .8 -5.2 4.8 1.4 7 -6.2-3.5 -6.2 3.5 1.4-7 -5.2-4.8 7-.8z" fill="${g3}"/>
-    <text x="150" y="70" text-anchor="middle" font-family="'Black Han Sans','Noto Sans KR',sans-serif" font-size="${label.length > 4 ? 15 : 21}" fill="${g3}">${label}</text>
-    <text x="150" y="85" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="7" letter-spacing="1.6" fill="${g3}">${sub}</text>
+    <path d="M150 4 L196 16 L214 60 L196 104 L150 116 L104 104 L86 60 L104 16 Z" fill="url(#bm${n})" stroke="${rim}" stroke-width="${bgg ? 3 : 2}"/>
+    <circle cx="150" cy="60" r="40" fill="url(#bg${n})" stroke="${rim}" stroke-width="2"/>
+    <circle cx="150" cy="60" r="33" fill="none" stroke="${rim}" stroke-width="1.2" stroke-dasharray="2 2.5"/>
+    <path d="M150 26 l3 6.5 7 .8 -5.2 4.8 1.4 7 -6.2-3.5 -6.2 3.5 1.4-7 -5.2-4.8 7-.8z" fill="${star}"/>
+    <text x="150" y="70" text-anchor="middle" font-family="'Black Han Sans','Noto Sans KR',sans-serif" font-size="${label.length > 4 ? 15 : 21}" fill="${ink}">${label}</text>
+    <text x="150" y="85" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="7" letter-spacing="1.6" fill="${ink}">${sub}</text>
   </g>
   ${reduceMotion() ? "" : `<clipPath id="cp${n}"><path d="M150 4 L196 16 L214 60 L196 104 L150 116 L104 104 L86 60 L104 16 Z"/><rect x="34" y="38" width="38" height="44" rx="7"/><rect x="228" y="38" width="38" height="44" rx="7"/></clipPath>
   <linearGradient id="sh${n}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".8"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
@@ -1191,7 +1264,11 @@ function beltSvg(kind) {
 </svg>`;
   return span;
 }
-const divOf = id => state.divisions.find(d => d.id === id);
+const BGG_DIV = { id: "bgg", name: "BGG 챔피언십", limit: "체급 무관" };
+const divOf = id => id === "bgg" ? BGG_DIV : state.divisions.find(d => d.id === id);
+const bggHolder = () => state && state.bgg && state.bgg.holder && state.fighters[state.bgg.holder] ? state.bgg.holder : null;
+const beltKind = type => type === "bgg" ? "bgg" : type === "interim" ? "silver" : "gold";
+const recBelt = r => r.bgg ? "bgg" : (r.newInterim || r.interimDefense) ? "silver" : "gold";
 const fighter = id => state.fighters[id] || { name: "(삭제된 선수)", nick: "", w: 0, l: 0, d: 0, rating: 0 };
 
 function setTab(t) {
@@ -1263,7 +1340,7 @@ function cornerEl(id, side) {
   const f = fighter(id), r = Core.rankOf(state, id);
   return h("div", { class: "corner " + side, ...fidAttrs(id) },
     avatar(id, "lg"),
-    h("span", { class: "rk" + (r === 0 ? " champ" : r === -1 ? " interim" : ""), text: rankWord(r) }),
+    h("span", { class: "rk" + (r === 0 ? " champ" : r === -1 ? " interim" : ""), text: rankWord(r) }, id === bggHolder() ? h("span", { class: "tag bgg", text: "BGG" }) : null),
     h("span", { class: "fname", text: f.name }),
     f.nick ? h("span", { class: "nick", text: `"${f.nick}"` + (f.country ? " · " + f.country : "") }) : (f.country ? h("span", { class: "nick", text: f.country }) : null),
     h("span", { class: "rec", text: recStr(f) }));
@@ -1277,9 +1354,9 @@ function boutEl(b, c) {
       `${d ? d.name : ""}${d && d.limit ? " (" + d.limit + ")" : ""}`),
     h("span", { class: "mono", text: (slot ? slotLabel[slot] + " · " : "") + `${b.rounds}R` }));
   const body = h("div", { class: "bout-body" }, cornerEl(b.red, "red"),
-    h("div", { class: "vs" }, type ? h("span", { class: "belt-mini" }, beltSvg(type === "interim" ? "silver" : "gold")) : null,
+    h("div", { class: "vs" }, type ? h("span", { class: "belt-mini" }, beltSvg(beltKind(type))) : null,
       h("b", { text: "VS" }), h("span", { text: "레드 · 블루" })), cornerEl(b.blue, "blue"));
-  const el = h("article", { class: "bout" + (type ? " title" : "") }, meta, body);
+  const el = h("article", { class: "bout" + (type ? " title" : "") + (type === "bgg" ? " bgg" : "") }, meta, body);
   if (isAdmin) el.append(actionsEl(b, c));
   return el;
 }
@@ -1327,15 +1404,15 @@ function heroBanner(b, n, kind) {
   const nameBlock = (id, f, side) => h("div", { class: "hf-name " + side, ...fidAttrs(id) }, h("div", { class: "bar" }),
     h("span", { class: "rk2", text: rankWord(Core.rankOf(state, id)) + (f.nick ? ` · "${f.nick}"` : "") }),
     h("b", { text: f.name }), h("small", { text: recStr(f) + (f.country ? " · " + f.country : "") }));
-  const hero = h("section", { class: "hero-fight" + (kind === "co" ? " co" : ""), "aria-label": kind === "co" ? "코메인 이벤트" : "메인 이벤트" },
+  const hero = h("section", { class: "hero-fight" + (kind === "co" ? " co" : "") + (type === "bgg" ? " bgg" : ""), "aria-label": kind === "co" ? "코메인 이벤트" : "메인 이벤트" },
     heroPhoto(b.red, "red"), heroPhoto(b.blue, "blue"), h("div", { class: "hf-shade" }),
     h("div", { class: "hf-beam l", "aria-hidden": "true" }), h("div", { class: "hf-beam r", "aria-hidden": "true" }),
-    embers(type ? ["#F3CD6B", "#FF5D72", "#79A6FF", "#F3CD6B"] : ["#FF5D72", "#79A6FF"]),
+    embers(type === "bgg" ? ["#FF3B4F", "#F3CD6B", "#FF7A1A", "#FF3B4F"] : type ? ["#F3CD6B", "#FF5D72", "#79A6FF", "#F3CD6B"] : ["#FF5D72", "#79A6FF"]),
     h("div", { class: "hf-content" },
       h("div", { class: "hf-top" }, h("span", { class: "hf-event", text: kind === "co" ? (d ? d.name : "") : Core.eventName(state, n) }),
         h("span", { class: "hf-tag", text: kind === "co" ? "CO-MAIN EVENT" : "MAIN EVENT" })),
-      type ? h("div", { class: "hf-center" }, h("div", { class: "hf-belt" }, beltSvg(type === "interim" ? "silver" : "gold")),
-        h("div", { class: "hf-title" + (type === "interim" ? " silver" : ""), text: `${d ? d.name : ""} ${Core.TITLE_LABEL[type]}` })) : h("div"),
+      type ? h("div", { class: "hf-center" }, h("div", { class: "hf-belt" }, beltSvg(beltKind(type))),
+        h("div", { class: "hf-title" + (type === "interim" ? " silver" : type === "bgg" ? " bgg" : ""), text: type === "bgg" ? "BGG 타이틀전 · THE BADDEST GGUGGU" : `${d ? d.name : ""} ${Core.TITLE_LABEL[type]}` })) : h("div"),
       h("div", null,
         h("div", { class: "hf-names" }, nameBlock(b.red, R, "red"), h("div", { class: "hf-vs", text: "VS" }), nameBlock(b.blue, B, "blue")),
         h("div", { class: "hf-sub", text: `${d ? d.name : ""}${d && d.limit ? " " + d.limit : ""} · ${b.rounds}라운드` }))));
@@ -1417,6 +1494,16 @@ function viewRankings() {
   out.push(h("div", { class: "chips", role: "group", "aria-label": "체급" }, state.divisions.map(d =>
     h("button", { class: "chip", "aria-pressed": String(d.id === ui.div), onclick: () => { ui.div = d.id; render(); } },
       d.name, d.limit ? h("small", { text: d.limit }) : null))));
+  const bh = bggHolder();
+  if (bh) {
+    const f = state.fighters[bh];
+    out.unshift(h("section", { class: "bgg-block", "aria-label": "BGG 챔피언", ...fidAttrs(bh) },
+      avatar(bh, "xl"),
+      h("div", null, h("div", { class: "eyebrow", text: "BGG · BADDEST GGUGGU" }), h("div", { class: "fname", text: f.name }),
+        h("div", { class: "nick", text: [f.nick && `"${f.nick}"`, divOf(f.div) && divOf(f.div).name].filter(Boolean).join(" · ") })),
+      h("div", { class: "side" }, h("span", { class: "belt-side" }, beltSvg("bgg")), h("div", { class: "rec", text: recStr(f) }),
+        h("div", { class: "nick", text: `BGG 방어 ${state.bgg.defenses || 0}회` }))));
+  }
   const d = divOf(ui.div);
   const st = Core.standings(state, d.id);
   const bookedSet = new Set(state.bouts.flatMap(b => [b.red, b.blue]));
@@ -1451,7 +1538,7 @@ function viewRankings() {
       const f = state.fighters[id];
       return h("tr", null, h("td", { class: "rank", text: String(i + 1) }), h("td", null, moveEl(f, i + 1)),
         h("td", null, h("div", { class: "who", ...fidAttrs(id) }, avatar(id, "sm"), h("div", null,
-          h("span", { class: "tname", text: f.name }), f.nick ? h("span", { class: "tnick hide-sm", text: `"${f.nick}"` }) : null,
+          h("span", { class: "tname", text: f.name }), id === bh ? h("span", { class: "tag bgg", text: "BGG" }) : null, f.nick ? h("span", { class: "tnick hide-sm", text: `"${f.nick}"` }) : null,
           bookedSet.has(id) ? h("span", { class: "booked", text: "경기 잡힘" }) : null))),
         h("td", { class: "num", text: recStr(f) }), h("td", { class: "num hide-sm" }, streakEl(f)), h("td", { class: "num", "data-count": String(f.rating), text: String(f.rating) }));
     })))));
@@ -1478,7 +1565,8 @@ function viewResults() {
     const line1 = cancel ? h("div", { class: "line1", text: `${r.redName} vs ${r.blueName}` })
       : draw ? h("div", { class: "line1" }, r.redName, h("span", { class: "def", text: "무승부" }), r.blueName)
       : h("div", { class: "line1" }, win, h("span", { class: "def", text: "def." }), lose,
-          r.unified ? h("span", { class: "tag gold", text: r.newChamp ? "통합 챔피언" : "통합 성공" }) : r.newChamp ? h("span", { class: "tag gold", text: "새 챔피언" }) : r.defense ? h("span", { class: "tag gold", text: "방어 성공" }) : null,
+          r.bgg ? (r.newChamp ? h("span", { class: "tag bgg", text: "새 BGG 챔피언" }) : r.defense ? h("span", { class: "tag bgg", text: "BGG 방어" }) : null)
+          : r.unified ? h("span", { class: "tag gold", text: r.newChamp ? "통합 챔피언" : "통합 성공" }) : r.newChamp ? h("span", { class: "tag gold", text: "새 챔피언" }) : r.defense ? h("span", { class: "tag gold", text: "방어 성공" }) : null,
           r.newInterim ? h("span", { class: "tag silver", text: "새 잠정 챔피언" }) : r.interimDefense ? h("span", { class: "tag silver", text: "잠정 방어" }) : null);
     const parts = [r.divName];
     if (r.slot) parts.push(slotLabel[r.slot]);
@@ -1609,9 +1697,42 @@ function viewAdmin() {
         ? h("button", { class: "btn danger", disabled: busy, onclick: () => { ui.confirm = null; commit(Core.removeFighters(state, samples), null, "예시 선수를 모두 지웠어요."); }, text: `예시 선수 ${samples.length}명 정말 지우기` })
         : h("button", { class: "btn danger", disabled: busy || !confirmed, onclick: () => { ui.confirm = "samples"; render(); }, text: "예시 선수 모두 지우기" })) : null));
 
+  grid.append(bggPanel());
   grid.append(importPanel(false));
   out.push(grid);
   return out;
+}
+
+
+/* --- BGG championship admin --- */
+function bggPanel() {
+  const holder = bggHolder();
+  const pending = state.bouts.find(b => b.div === "bgg");
+  const opts = sel => [h("option", { value: "", text: "선수 고르기" }), ...state.divisions.map(d => h("optgroup", { label: d.name },
+    Object.entries(state.fighters).filter(([, f]) => f.div === d.id).sort((a, b) => b[1].rating - a[1].rating)
+      .map(([id, f]) => h("option", { value: id, selected: sel === id ? true : null, text: `${f.name} (${recStr(f)})` }))))];
+  const a = h("select", { id: "bgg-a" }, opts(holder || ""));
+  const b = h("select", { id: "bgg-b" }, opts(""));
+  const when = h("select", { id: "bgg-when" }, h("option", { value: "now", text: `이번 이벤트 (${Core.eventName(state, state.eventNo)})` }), h("option", { value: "next", text: `다음 이벤트 (${Core.eventName(state, state.eventNo + 1)})` }));
+  const rounds = h("select", { id: "bgg-rounds" }, h("option", { value: "5", text: "5라운드" }), h("option", { value: "3", text: "3라운드" }));
+  const setSel = h("select", { id: "bgg-set" }, [h("option", { value: "", text: "공석으로 두기" }), ...opts(holder || "").slice(1)]);
+  return h("div", { class: "panel bgg-panel" },
+    h("h3", null, "BGG 챔피언십 ", h("span", { class: "tag bgg", text: "BADDEST GGUGGU" })),
+    h("p", { text: "체급과 랭킹에 상관없이 아무 두 선수나 붙여요. 이긴 선수가 BGG 벨트를 가져가고, 무승부면 벨트는 그대로예요. 두 선수의 다른 경기는 취소되고 상대는 자동으로 다시 짜여요." }),
+    h("div", { class: "bgg-now" }, h("span", { class: "belt-side" }, beltSvg("bgg")),
+      h("div", null, h("div", { class: "eyebrow", text: "현재 BGG 챔피언" }), h("b", { text: holder ? `${fighter(holder).name} · 방어 ${state.bgg.defenses || 0}회` : "공석" }),
+        pending ? h("div", { class: "sub", text: `예정: ${fighter(pending.red).name} vs ${fighter(pending.blue).name} · ${Core.eventName(state, pending.event)}` }) : null)),
+    h("form", { class: "pf-form", onsubmit: e => {
+      e.preventDefault();
+      if (!a.value || !b.value || a.value === b.value) { toast("서로 다른 두 선수를 골라 주세요.", true); return; }
+      try { commit(Core.bookBgg(state, a.value, b.value, when.value === "next", +rounds.value), null, "BGG 타이틀전을 잡았어요."); }
+      catch (err) { toast(err.message, true); }
+    } },
+      h("div", { class: "pf-form-grid" }, field(holder ? "레드 (챔피언)" : "레드", a), field("블루 (도전자)", b), field("이벤트", when), field("라운드", rounds)),
+      h("div", { class: "row" }, h("button", { class: "btn primary", type: "submit", disabled: busy || !confirmed, text: pending ? "BGG 타이틀전 다시 잡기" : "BGG 타이틀전 잡기" }),
+        pending ? h("button", { class: "btn danger", type: "button", disabled: busy || !confirmed, onclick: () => commit(Core.cancelBgg(state), null, "BGG 타이틀전을 취소했어요."), text: "예정된 BGG 경기 취소" }) : null)),
+    h("div", { class: "row" }, field("챔피언 직접 지정", setSel),
+      h("button", { class: "btn small", type: "button", disabled: busy || !confirmed, style: "align-self:flex-end", onclick: () => commit(Core.setBgg(state, setSel.value || null), null, setSel.value ? "BGG 챔피언을 지정했어요." : "BGG 타이틀을 공석으로 했어요."), text: "적용" })));
 }
 
 /* ---------- Celebration ---------- */
@@ -1621,21 +1742,21 @@ function celebrate(r, done) {
   const champ = !!(r.newChamp || r.newInterim);
   const big = draw ? "DRAW" : r.method === "KO" ? "KO!" : r.method === "SUB" ? "TAP OUT!" : r.method === "DQ" ? "DQ" : "WINNER";
   const name = draw ? `${r.redName} vs ${r.blueName}` : (r.outcome === "red" ? r.redName : r.blueName);
-  const sub = draw ? "무승부" : champ ? (r.newInterim ? "새 잠정 챔피언" : r.unified ? "통합 챔피언" : "AND NEW · 새 챔피언")
+  const sub = draw ? "무승부" : champ ? (r.bgg ? "THE BADDEST GGUGGU · 새 BGG 챔피언" : r.newInterim ? "새 잠정 챔피언" : r.unified ? "통합 챔피언" : "AND NEW · 새 챔피언")
     : `${r.methodLabel}${r.round ? ` · ${r.round}R` : ""} 승리${r.defense ? " · 타이틀 방어" : ""}`;
-  const ov = h("div", { class: `celebrate ${champ ? "champ" : draw ? "draw" : r.outcome}${r.method === "KO" ? " ko" : ""}`, role: "status" },
+  const ov = h("div", { class: `celebrate ${champ ? "champ" : draw ? "draw" : r.outcome}${r.method === "KO" ? " ko" : ""}${r.bgg && champ ? " bggc" : ""}`, role: "status" },
     h("div", { class: "cb-inner" },
       !draw && (bodyOf(r.outcome === "red" ? r.red : r.blue) || faceOf(r.outcome === "red" ? r.red : r.blue))
         ? h("div", { class: "cb-figure" }, h("img", { src: bodyOf(r.outcome === "red" ? r.red : r.blue) || faceOf(r.outcome === "red" ? r.red : r.blue), alt: "" })) : null,
       h("div", { class: "cb-big", text: big }),
-      champ ? h("div", { class: "cb-belt" }, beltSvg(r.newInterim ? "silver" : "gold")) : null,
+      champ ? h("div", { class: "cb-belt" }, beltSvg(recBelt(r))) : null,
       h("div", { class: "cb-name", text: name }), h("div", { class: "cb-sub", text: sub })));
   let closed = false;
   const close = () => { if (closed) return; closed = true; ov.classList.add("out"); setTimeout(() => { ov.remove(); if (done) done(); }, 450); };
   ov.addEventListener("click", close);
   document.body.append(ov);
   setTimeout(close, champ ? 3200 : 2300);
-  if (!reduceMotion()) confetti(champ ? ["#F3CD6B", "#FFE9A8", "#D9A93A", "#FFFFFF"]
+  if (!reduceMotion()) confetti(champ && r.bgg ? ["#FF3B4F", "#F3CD6B", "#111111", "#FF7A1A"] : champ ? ["#F3CD6B", "#FFE9A8", "#D9A93A", "#FFFFFF"]
     : draw ? ["#E7EAEF", "#AEB6C2"] : r.outcome === "red" ? ["#FF5D72", "#C01F33", "#FFFFFF", "#F3CD6B"] : ["#79A6FF", "#1F4BB0", "#FFFFFF", "#F3CD6B"], champ ? 220 : 140);
 }
 function confetti(colors, count) {
@@ -1707,6 +1828,7 @@ async function loadHistory(id) {
 }
 function profileTheme(id) {
   const r = Core.rankOf(state, id);
+  if (id === bggHolder()) return "bgg";
   if (r === 0) return "gold";
   if (r === -1) return "silver";
   const b = state.bouts.find(x => x.red === id || x.blue === id);
@@ -1732,11 +1854,12 @@ function renderProfile(fresh) {
     h("div", { class: "pf-flash", "aria-hidden": "true" }),
     h("button", { class: "pf-close", type: "button", onclick: closeProfile, "aria-label": "닫기", text: "✕" }),
     h("div", { class: "pf-id" },
+      id === bggHolder() ? h("div", { class: "pf-rank bgg", text: `BGG 챔피언 · 방어 ${state.bgg.defenses || 0}회` }) : null,
       h("div", { class: "pf-rank", text: (champ ? `${d ? d.name : ""} 챔피언` : interim ? `${d ? d.name : ""} 잠정 챔피언` : `${d ? d.name : ""} ${rankWord(r)}`) }),
       f.nick ? h("div", { class: "pf-nick", text: `“${f.nick}”` }) : null,
       nameEl,
       h("div", { class: "pf-rec", text: `${recStr(f)}  ·  W-L-D` })),
-    champ || interim ? h("div", { class: "pf-belt" }, beltSvg(interim ? "silver" : "gold")) : null);
+    champ || interim || id === bggHolder() ? h("div", { class: "pf-belt" }, id === bggHolder() ? beltSvg("bgg") : null, champ || interim ? beltSvg(interim ? "silver" : "gold") : null) : null);
   if (!reduceMotion() && window.matchMedia && matchMedia("(hover: hover)").matches) {
     hero.addEventListener("pointermove", e => { const b = hero.getBoundingClientRect(); hero.style.setProperty("--px", ((e.clientX - b.left) / b.width - .5).toFixed(3)); hero.style.setProperty("--py", ((e.clientY - b.top) / b.height - .5).toFixed(3)); });
     hero.addEventListener("pointerleave", () => { hero.style.setProperty("--px", 0); hero.style.setProperty("--py", 0); });
@@ -1770,7 +1893,7 @@ function renderProfile(fresh) {
       h("span", { class: "pf-res " + res, text: res }),
       h("div", { class: "pf-row-main" },
         h("div", null, "vs ", h("button", { class: "linklike", type: "button", onclick: () => openProfile(x[opp]), text: x[opp + "Name"] }),
-          x.title ? h("span", { class: "tag gold", text: Core.TITLE_LABEL[x.titleType] || "타이틀전" }) : null),
+          x.title ? h("span", { class: "tag " + (x.bgg ? "bgg" : "gold"), text: Core.TITLE_LABEL[x.titleType] || "타이틀전" }) : null),
         h("div", { class: "sub", text: [x.outcome === "draw" ? "무승부" : x.methodLabel, x.round ? x.round + "R" : "", x.article && x.article.time, x.eventName, dateOf(x.at)].filter(Boolean).join(" · ") })),
       x.article ? h("a", { class: "btn small", href: "#news/" + x.id, onclick: () => closeProfile(), text: "기사" }) : null);
   })));
@@ -1782,7 +1905,7 @@ function renderProfile(fresh) {
   if (fresh) {
     back.querySelector(".pf-close").focus({ preventScroll: true });
     if (!reduceMotion()) {
-      sparks(hero, theme === "gold" ? ["#FFE9A8", "#F3CD6B", "#FFFFFF"] : theme === "silver" ? ["#FFFFFF", "#D5DBE3", "#AEB6C1"] : theme === "blue" ? ["#79A6FF", "#FFFFFF", "#B9CEFF"] : ["#FF5D72", "#FFFFFF", "#FFB3BD"]);
+      sparks(hero, theme === "bgg" ? ["#FF3B4F", "#F3CD6B", "#FF7A1A"] : theme === "gold" ? ["#FFE9A8", "#F3CD6B", "#FFFFFF"] : theme === "silver" ? ["#FFFFFF", "#D5DBE3", "#AEB6C1"] : theme === "blue" ? ["#79A6FF", "#FFFFFF", "#B9CEFF"] : ["#FF5D72", "#FFFFFF", "#FFB3BD"]);
       countUp(body);
       setTimeout(() => back.classList.remove("enter"), 2400);
     }
@@ -1855,7 +1978,8 @@ function articleCtx(r) {
   return {
     W, L, outcome: r.outcome === "draw" ? "draw" : "win", method: r.method, methodLabel: r.methodLabel, round: r.round,
     rounds: r.rounds || (r.title ? 5 : 3), titleType: r.title ? r.titleType : null,
-    newChamp: !!r.newChamp, defense: !!(r.defense || r.interimDefense), defenses: r.defense && d ? d.defenses : r.interimDefense && d ? d.interimDefenses : 0,
+    bgg: !!r.bgg,
+    newChamp: !!r.newChamp, defense: !!(r.defense || r.interimDefense), defenses: r.bgg ? (r.bggDefenses || 0) : r.defense && d ? d.defenses : r.interimDefense && d ? d.interimDefenses : 0,
     newInterim: !!r.newInterim, unified: !!r.unified, eventName: r.eventName || `${state ? state.name : "GGE"} ${r.event}`, divName: r.divName, slot: r.slot,
     upset: r.outcome !== "draw" && rankNum(W.rankBefore) >= rankNum(L.rankBefore) + 2,
     next: nb ? { eventName: Core.eventName(state, nb.event), opp: fighter(nb.red === W.id ? nb.blue : nb.red).name } : null,
@@ -1874,11 +1998,11 @@ function newsImg(r) {
   return h("div", { class: `nimg ${draw ? "draw" : "w" + ws}${champ && !draw ? " wchamp" : ""}`, "aria-hidden": "true" },
     h("div", { class: "nw" + (isBody ? " body" : "") }, wsrc ? h("img", { src: wsrc, alt: "", loading: "lazy" }) : h("span", { class: "ni", text: ini(wid, r[ws + "Name"]) })),
     h("div", { class: "nl" }, lsrc ? h("img", { src: lsrc, alt: "", loading: "lazy" }) : ini(lid, r[other(ws) + "Name"])),
-    champ && !draw ? h("div", { class: "nbelt" }, beltSvg(r.newInterim || r.interimDefense ? "silver" : "gold")) : null,
+    champ && !draw ? h("div", { class: "nbelt" }, beltSvg(recBelt(r))) : null,
     h("div", { class: "nshade" }),
     h("div", { class: "nstamp" }, h("b", { text: stampOf(r) }), h("span", { text: detail })));
 }
-const kickerOf = r => r.unified ? "통합 타이틀전" : r.newChamp ? "새 챔피언" : r.defense ? "타이틀 방어" : r.newInterim ? "새 잠정 챔피언" : r.title ? (Core.TITLE_LABEL[r.titleType] || "타이틀전") : r.slot ? slotLabel[r.slot] : r.divName;
+const kickerOf = r => r.bgg ? (r.newChamp ? "새 BGG 챔피언" : r.defense ? "BGG 타이틀 방어" : "BGG 챔피언십") : r.unified ? "통합 타이틀전" : r.newChamp ? "새 챔피언" : r.defense ? "타이틀 방어" : r.newInterim ? "새 잠정 챔피언" : r.title ? (Core.TITLE_LABEL[r.titleType] || "타이틀전") : r.slot ? slotLabel[r.slot] : r.divName;
 const dateOf = t => { const d = new Date(t); return `${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()}`; };
 const paras = body => String(body || "").split(/\n\s*\n/).map(t => t.trim()).filter(Boolean);
 function newsCard(r, feature) {
