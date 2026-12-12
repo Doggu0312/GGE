@@ -558,6 +558,79 @@ details.howto ul { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 4px;
 @keyframes bggSweep { from { background-position: 150% 0; } to { background-position: -150% 0; } }
 @media (max-width: 560px) { .bgg-block { grid-template-columns: auto 1fr; } .bgg-block .side { grid-column: 1 / -1; text-align: left; display: flex; gap: 12px; align-items: center; } .bgg-block .belt-side svg { margin: 0; width: 110px; } }
 @media (prefers-reduced-motion: reduce) { .bgg-block::after { animation: none; } }
+
+/* ---------- 꾸, betting, shop ---------- */
+.coin { display: inline-grid; place-items: center; width: 1.45em; height: 1.45em; border-radius: 50%; flex: none; background: radial-gradient(circle at 30% 26%, #FFF3BE, #EBBD4C 55%, #A5700F); color: #5C3C04; font: 400 .78em/1 var(--f-display); box-shadow: inset 0 0 0 1.5px rgba(110,70,0,.55), 0 1px 2px rgba(0,0,0,.35); }
+.kku { display: inline-flex; align-items: center; gap: .35em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.kku b { font-weight: 700; }
+.kku.big { font-size: 28px; } .kku.big b { font-family: var(--f-display); font-weight: 400; }
+.wchip { display: inline-flex; align-items: center; padding: 3px 10px 3px 4px; border-radius: 999px; border: 1px solid #5A4A1E; background: rgba(243,205,107,.1); color: #F3D88A; text-decoration: none; font-size: 14px; }
+.wchip:hover { background: rgba(243,205,107,.2); }
+.wchip.pop { animation: chipPop .7s cubic-bezier(.2,.9,.3,1.4); }
+@keyframes chipPop { 0% { transform: scale(1); } 30% { transform: scale(1.3); box-shadow: 0 0 22px rgba(243,205,107,.8); } 100% { transform: scale(1); } }
+.bell { position: relative; background: transparent; border: 1px solid #3A414C; color: #AEB6C2; border-radius: 6px; padding: 4px 8px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+.bell.on { color: #FFB3BD; border-color: #C01F33; animation: bellRing 2.4s ease-in-out infinite; }
+.bell #bellN { font: 700 12px var(--f-mono); }
+@keyframes bellRing { 0%, 70%, 100% { transform: rotate(0); } 75% { transform: rotate(14deg); } 80% { transform: rotate(-12deg); } 85% { transform: rotate(8deg); } 90% { transform: rotate(-5deg); } }
+.kku-panel { flex-direction: row; justify-content: space-between; align-items: center; flex-wrap: wrap; border-color: #D9A93A; background: linear-gradient(120deg, var(--gold-soft), var(--surface) 60%); }
+.kp-bal { display: flex; flex-direction: column; gap: 4px; }
+.kp-side { display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-end; }
+.kp-side input { width: 140px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink); font: inherit; }
+.odds { display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px; border-radius: 999px; font-size: 12px; border: 1px solid; }
+.odds i { font-style: normal; font-weight: 700; } .odds b { font-family: var(--f-mono); }
+.odds.top { color: #1F5FD0; border-color: #7FA6EC; background: rgba(60,110,220,.1); }
+.odds.mid { color: var(--muted); border-color: var(--line); background: var(--surface-2); }
+.odds.dog { color: #C2410C; border-color: #F0A073; background: rgba(240,120,40,.12); }
+.odds-legend { display: flex; gap: 8px 12px; flex-wrap: wrap; align-items: center; color: var(--muted); font-size: 12px; }
+.bet-ev { margin: 18px 0 0; font-size: 17px; display: flex; align-items: center; gap: 6px; }
+.bet-list { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+.bet-card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.bet-card.title { border-color: var(--gold); }
+.bet-card.bgg { border-color: #C01F33; }
+.bet-body { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; padding: 12px; align-items: stretch; }
+.bet-vs { align-self: center; font-family: var(--f-display); color: var(--muted); }
+.bet-side { display: flex; flex-direction: column; gap: 3px; align-items: center; text-align: center; padding: 12px 8px; border: 2px solid var(--line); border-radius: 10px; background: var(--surface-2); color: var(--ink); cursor: pointer; transition: transform .15s, border-color .15s, box-shadow .15s; min-width: 0; font: inherit; }
+.bet-side:hover:not(:disabled) { transform: translateY(-2px); }
+.bet-side.red:hover:not(:disabled), .bet-side.red.sel, .bet-side.red.picked { border-color: var(--red); }
+.bet-side.blue:hover:not(:disabled), .bet-side.blue.sel, .bet-side.blue.picked { border-color: var(--blue); }
+.bet-side.sel.red, .bet-side.picked.red { box-shadow: 0 0 0 3px rgba(220,40,60,.22); }
+.bet-side.sel.blue, .bet-side.picked.blue { box-shadow: 0 0 0 3px rgba(50,100,230,.22); }
+.bet-side:disabled { cursor: default; opacity: .85; }
+.bet-side:disabled:not(.picked) { opacity: .6; }
+.bs-name { font-family: var(--f-display); font-weight: 400; font-size: clamp(18px, 4vw, 24px); overflow-wrap: anywhere; }
+.bs-rank, .bs-rec { font-size: 12px; color: var(--muted); font-family: var(--f-mono); }
+.bet-confirm, .bet-note, .bet-admin { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px 14px; border-top: 1px dashed var(--line); font-size: 14px; }
+.bet-note.won { background: rgba(30,140,80,.1); } .bet-note.lost { color: var(--muted); } .bet-note.open { background: var(--gold-soft); }
+.bet-admin { background: var(--surface-2); font-size: 12px; }
+.bet-link { font-size: 12px; font-weight: 700; color: var(--gold); text-decoration: underline; text-underline-offset: 3px; margin-top: 4px; }
+.mybets, .rich, .ord-list, .wal-list, .shop-edits { display: flex; flex-direction: column; gap: 6px; }
+.mybet, .rich-row, .ord-row, .wal-row { display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; flex-wrap: wrap; }
+.mybet .mb-main { flex: 1; min-width: 0; }
+.mb-st { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 4px; background: var(--surface-2); min-width: 54px; text-align: center; }
+.mybet.won .mb-st { background: var(--good); color: #fff; } .mybet.lost .mb-st { background: var(--bad); color: #fff; } .mybet.open .mb-st { background: var(--gold-soft); color: var(--gold); }
+.mb-amt .plus { color: var(--good); }
+.rich-row .rn { font-family: var(--f-display); width: 22px; color: var(--muted); } .rich-row .rname, .wal-row .rname { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.rich-row.me { border-color: var(--gold); background: var(--gold-soft); }
+.shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+.shop-item { display: flex; flex-direction: column; gap: 8px; padding: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; transition: transform .2s, box-shadow .2s; position: relative; overflow: hidden; }
+.shop-item:not(.out):hover { transform: translateY(-4px); box-shadow: 0 12px 28px rgba(0,0,0,.16); border-color: var(--gold); }
+.shop-item.out { opacity: .55; }
+.shop-item h3 { margin: 0; font-size: 18px; overflow-wrap: anywhere; } .shop-item p { margin: 0; color: var(--muted); font-size: 14px; flex: 1; overflow-wrap: anywhere; }
+.si-top { display: flex; justify-content: space-between; align-items: center; }
+.si-coin { width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; font: 400 26px var(--f-display); color: #5C3C04; background: radial-gradient(circle at 30% 26%, #FFF3BE, #EBBD4C 55%, #A5700F); box-shadow: inset 0 0 0 3px rgba(110,70,0,.4); }
+.shop-item:not(.out):hover .si-coin { animation: coinSpin .9s ease-in-out; }
+@keyframes coinSpin { to { transform: rotateY(360deg); } }
+.ord-row.new { border-color: #C01F33; background: rgba(192,31,51,.07); }
+.ord-main { flex: 1; min-width: 200px; }
+.shop-add { display: flex; flex-direction: column; gap: 10px; align-items: stretch; }
+.shop-add .btn { align-self: flex-start; }
+.shop-edit { display: flex; flex-direction: column; gap: 6px; padding: 10px; border: 1px solid var(--line); border-radius: 8px; }
+.se-fields { display: flex; flex-direction: column; gap: 6px; }
+.shop-add input, .se-fields input, .gift-amt { width: 100%; box-sizing: border-box; padding: 7px 9px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink); font: inherit; }
+.gift-amt { width: 90px; }
+.wal-row .rname { flex: 1 1 100%; font-weight: 700; }
+@media (max-width: 640px) { .bet-body { grid-template-columns: 1fr 1fr; } .bet-vs { display: none; } }
+@media (prefers-reduced-motion: reduce) { .bell.on, .wchip.pop, .shop-item:hover .si-coin { animation: none; } }
 </style>
 </head>
 <body>
@@ -568,12 +641,16 @@ details.howto ul { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 4px;
       <h1 class="league"><span class="slash" aria-hidden="true"></span><span id="leagueName">GGE</span></h1>
       <div class="band-right">
         <div class="event-tag" id="eventTag">불러오는 중</div>
-        <button class="login" id="loginBtn" type="button" hidden>관리자 로그인</button>
+        <a class="wchip" id="walletChip" href="#bet" hidden></a>
+        <button class="bell" id="bellBtn" type="button" hidden aria-label="구매 알림"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 22a2.4 2.4 0 0 0 2.4-2.4h-4.8A2.4 2.4 0 0 0 12 22Zm7-6.6V11a7 7 0 0 0-5.2-6.8V3.5a1.8 1.8 0 0 0-3.6 0v.7A7 7 0 0 0 5 11v4.4L3 17.4V19h18v-1.6l-2-2Z"/></svg><span id="bellN"></span></button>
+        <button class="login" id="loginBtn" type="button" hidden>로그인</button>
       </div>
     </div>
     <nav class="tabs" aria-label="섹션">
       <a href="#card" data-tab="card">파이트 카드</a>
       <a href="#news" data-tab="news">뉴스</a>
+      <a href="#bet" data-tab="bet">배팅</a>
+      <a href="#shop" data-tab="shop">샵</a>
       <a href="#rankings" data-tab="rankings">랭킹</a>
       <a href="#results" data-tab="results">경기 기록</a>
       <a href="#admin" data-tab="admin" id="adminTab" hidden>관리</a>
@@ -601,6 +678,44 @@ const Core = (() => {
   const TITLE_LABEL = { undisputed: "타이틀전", vacant: "공석 타이틀 결정전", interim: "잠정 타이틀전", unification: "통합 타이틀전", bgg: "BGG 타이틀전" };
   // BGG (Baddest GguGgu): a league-wide belt outside the divisions. Bouts carry div "bgg".
   const BGG = "bgg", BGG_NAME = "BGG 챔피언십";
+  // ---- Betting odds: decided from rank position and win/loss streak, then frozen on the bout ----
+  const TIER_LABEL = { top: "탑독", mid: "중간", dog: "언더독" };
+  function power(s, id) {
+    const f = s.fighters[id];
+    const n = Math.max(2, Object.values(s.fighters).filter(x => x.div === f.div).length);
+    const r = rankOf(s, id);
+    const idx = r == null ? n : r === -1 ? 0.5 : r;
+    return (1 - idx / n) + Math.max(-4, Math.min(4, f.streak || 0)) * 0.08;
+  }
+  function oddsFor(s, red, blue) {
+    const d = power(s, red) - power(s, blue), ad = Math.abs(d);
+    const mk = (t, m) => ({ t, m });
+    if (ad < 0.15) return { red: mk("mid", 1.6), blue: mk("mid", 1.6) };
+    const heavy = ad >= 0.45, fav = d > 0 ? "red" : "blue", dog = fav === "red" ? "blue" : "red";
+    return { [fav]: mk("top", heavy ? 1.2 : 1.3), [dog]: mk("dog", heavy ? 2.0 : 1.8) };
+  }
+  function ensureOdds(s) {
+    let n = 0;
+    for (const b of s.bouts) if (!b.odds && s.fighters[b.red] && s.fighters[b.blue]) { b.odds = oddsFor(s, b.red, b.blue); n++; }
+    return n;
+  }
+  function withOdds(s0) { const s = clone(s0); return ensureOdds(s) ? bump(s) : null; }
+  function setBetLock(s0, ids, lock) {
+    const s = clone(s0);
+    s.betLock = s.betLock || {};
+    ids.forEach(id => { if (lock) s.betLock[id] = Date.now(); else delete s.betLock[id]; });
+    return bump(s);
+  }
+  // ---- Shop (prices are in 1/100 꾸) ----
+  function shopItem(it) {
+    const price = Math.round(+it.price);
+    if (!String(it.name || "").trim()) throw new Error("상품 이름을 넣어 주세요.");
+    if (!(price > 0) || price > 100000) throw new Error("가격은 0보다 크게 넣어 주세요.");
+    return { name: String(it.name).trim().slice(0, 40), desc: String(it.desc || "").trim().slice(0, 200), price, soldOut: !!it.soldOut };
+  }
+  function addShopItem(s0, it) { const s = clone(s0); s.shop = s.shop || {}; s.shop[newId("i")] = Object.assign(shopItem(it), { at: Date.now() }); return bump(s); }
+  function updateShopItem(s0, id, it) { const s = clone(s0); if (!s.shop || !s.shop[id]) throw new Error("상품을 찾을 수 없어요."); s.shop[id] = Object.assign({}, s.shop[id], shopItem(it)); return bump(s); }
+  function removeShopItem(s0, id) { const s = clone(s0); if (s.shop) delete s.shop[id]; return bump(s); }
   const methodById = Object.fromEntries(METHODS.map(m => [m.id, m]));
   const BASE_K = 32, START = 1500;
   const clone = o => JSON.parse(JSON.stringify(o));
@@ -700,6 +815,7 @@ const Core = (() => {
         push(a, free.splice(i, 1)[0], null);
       }
     }
+    ensureOdds(s);
     return added;
   }
   function bump(s) { s.version = (s.version || 0) + 1; return s; }
@@ -742,6 +858,7 @@ const Core = (() => {
       title: !!type, titleType: type, slot: c.main === b.id ? "main" : c.coMain === b.id ? "coMain" : null,
       red: b.red, blue: b.blue, redName: R.name, blueName: B.name,
       redRank: rankOf(s, b.red), blueRank: rankOf(s, b.blue), outcome, at,
+      odds: b.odds || null,
       prevChampId: isBgg ? ((s.bgg && s.bgg.holder) || null) : d ? (d.championId || null) : null,
     };
     if (isBgg) { markPrev(s, R.div); if (B.div !== R.div) markPrev(s, B.div); } else markPrev(s, b.div);
@@ -785,6 +902,7 @@ const Core = (() => {
       }
     }
     s.bouts.splice(i, 1);
+    if (s.betLock) delete s.betLock[b.id];
     if (b.event === s.eventNo) advance(s);
     matchmake(s);
     bump(s);
@@ -925,7 +1043,8 @@ const Core = (() => {
   }
   return { METHODS, TITLE_LABEL, methodById, START, clone, titleType, emptyState, standings, rankOf, matchmake, card, eventName, applyResult,
            addFighter, removeFighters, addDivision, removeDivision, setChampion, setInterim, setChampOut, setEventName, setSlot,
-           setPhoto, rename, setProfile, rematch, rebuildNext, bookBgg, setBgg, cancelBgg, BGG, BGG_NAME };
+           setPhoto, rename, setProfile, rematch, rebuildNext, bookBgg, setBgg, cancelBgg, BGG, BGG_NAME,
+           TIER_LABEL, oddsFor, ensureOdds, withOdds, setBetLock, addShopItem, updateShopItem, removeShopItem };
 })();
 if (typeof module !== "undefined") module.exports = Core;
 </script>
@@ -1133,7 +1252,7 @@ const Writer = (() => {
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { initializeFirestore, doc, collection, query, where, orderBy, limit, onSnapshot, writeBatch, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { initializeFirestore, doc, collection, query, where, orderBy, limit, onSnapshot, writeBatch, getDocs, setDoc, increment, serverTimestamp, deleteField } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { firebaseConfig, ADMIN_EMAIL } from "./config.js";
 /* ---------- View ---------- */
@@ -1150,8 +1269,9 @@ function h(tag, attrs, ...kids) {
   for (const c of kids.flat()) if (c != null && c !== false) el.append(c.nodeType ? c : document.createTextNode(String(c)));
   return el;
 }
-const ui = { tab: "card", div: null, open: null, outcome: {}, method: {}, round: {} };
+const ui = { tab: "card", div: null, open: null, outcome: {}, method: {}, round: {}, pick: {}, stake: 100 };
 let state = null, confirmed = false, results = [], news = [], db = null, auth = null, photos = {}, isAdmin = false, busy = false, loadFailed = false, configMissing = false;
+let me = null, wallet = null, myBets = [], myOrders = [], openBets = [], allOrders = [], wallets = [], unsubs = [], orderBoot = false, creatingWallet = false, betBusy = false;
 
 function avatar(id, size) {
   const f = fighter(id);
@@ -1275,7 +1395,7 @@ function setTab(t) {
   t = String(t || "");
   ui.article = null;
   if (t.startsWith("news/")) { ui.article = t.slice(5); t = "news"; }
-  if (!["card", "news", "rankings", "results", "admin"].includes(t)) t = "card";
+  if (!["card", "news", "bet", "shop", "rankings", "results", "admin"].includes(t)) t = "card";
   if (t === "admin" && !isAdmin) t = "card";
   ui.tab = t;
   document.querySelectorAll(".tabs a").forEach(a => a.setAttribute("aria-current", a.dataset.tab === t ? "page" : "false"));
@@ -1307,7 +1427,9 @@ function render() {
     return;
   }
   $("#leagueName").textContent = state.name;
-  document.title = state.name;
+  const newOrders = allOrders.filter(o => o.status === "new").length;
+  document.title = (isAdmin && newOrders ? `(${newOrders}) ` : "") + state.name;
+  renderHeaderBits(newOrders);
   const cur = state.bouts.filter(b => b.event === state.eventNo).length;
   $("#eventTag").replaceChildren(cur ? h("span", { class: "live-dot", "aria-hidden": "true" }) : "", h("b", { text: Core.eventName(state, state.eventNo) }), ` · 남은 경기 ${cur}`);
   $("#adminTab").hidden = !isAdmin;
@@ -1320,7 +1442,7 @@ function render() {
       isAdmin ? h("a", { class: "btn small", href: "#admin", text: "관리로 가기" }) : null));
   }
   if (loadFailed) kids.push(h("div", { class: "notice", text: "서버와 연결이 늦어지고 있어요. 보이는 내용이 최신이 아닐 수 있어요." }));
-  const view = { card: viewCard, news: viewNews, rankings: viewRankings, results: viewResults, admin: viewAdmin }[ui.tab];
+  const view = { card: viewCard, news: viewNews, bet: viewBet, shop: viewShop, rankings: viewRankings, results: viewResults, admin: viewAdmin }[ui.tab];
   kids.push(...view());
   app.replaceChildren(...kids);
   if (prof && !prof.editing) renderProfile(false);
@@ -1355,7 +1477,7 @@ function boutEl(b, c) {
     h("span", { class: "mono", text: (slot ? slotLabel[slot] + " · " : "") + `${b.rounds}R` }));
   const body = h("div", { class: "bout-body" }, cornerEl(b.red, "red"),
     h("div", { class: "vs" }, type ? h("span", { class: "belt-mini" }, beltSvg(beltKind(type))) : null,
-      h("b", { text: "VS" }), h("span", { text: "레드 · 블루" })), cornerEl(b.blue, "blue"));
+      h("b", { text: "VS" }), h("span", { text: "레드 · 블루" }), b.odds ? h("a", { class: "bet-link", href: "#bet", text: "배팅하기" }) : null), cornerEl(b.blue, "blue"));
   const el = h("article", { class: "bout" + (type ? " title" : "") + (type === "bgg" ? " bgg" : "") }, meta, body);
   if (isAdmin) el.append(actionsEl(b, c));
   return el;
@@ -1697,6 +1819,7 @@ function viewAdmin() {
         ? h("button", { class: "btn danger", disabled: busy, onclick: () => { ui.confirm = null; commit(Core.removeFighters(state, samples), null, "예시 선수를 모두 지웠어요."); }, text: `예시 선수 ${samples.length}명 정말 지우기` })
         : h("button", { class: "btn danger", disabled: busy || !confirmed, onclick: () => { ui.confirm = "samples"; render(); }, text: "예시 선수 모두 지우기" })) : null));
 
+  grid.append(ordersPanel(), shopAdminPanel(), walletsPanel());
   grid.append(bggPanel());
   grid.append(importPanel(false));
   out.push(grid);
@@ -2135,6 +2258,363 @@ async function deleteArticle(r) {
 }
 document.addEventListener("keydown", e => { if (e.key === "Escape" && comp) closeComposer(); });
 
+
+/* ---------- 꾸 (betting, wallet, shop) ---------- */
+const STAKES = [50, 100];
+const fmtKku = n => String(Math.round((n || 0)) / 100);
+const coin = () => h("span", { class: "coin", "aria-hidden": "true", text: "꾸" });
+const kku = (n, cls) => h("span", { class: "kku" + (cls ? " " + cls : "") }, coin(), h("b", { text: fmtKku(n) }));
+const tsMs = t => t && t.toMillis ? t.toMillis() : +t || 0;
+const fmtTime = t => { const d = new Date(tsMs(t)); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; };
+const TIER = { top: "탑독", mid: "중간", dog: "언더독" };
+const BET_STATUS = { open: "대기 중", won: "적중", lost: "미적중", refunded: "환불" };
+const doLogin = () => { const b = $("#loginBtn"); if (b) b.click(); };
+let recTimer = null, deferred = false, lastBal = null;
+
+// Admin-only: bouts created before betting existed get their odds filled in once.
+let oddsTimer = null;
+function fixOdds() {
+  clearTimeout(oddsTimer);
+  oddsTimer = setTimeout(async () => {
+    const next = Core.withOdds(state);
+    if (!next) return;
+    if (busy) { fixOdds(); return; }
+    await commit(next, null, null);
+  }, 700);
+}
+// A background snapshot must not wipe what the admin is typing.
+function softRender() {
+  const a = document.activeElement;
+  if (a && $("#app").contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) { deferred = true; return; }
+  render();
+}
+document.addEventListener("focusout", () => { if (deferred) setTimeout(() => { const a = document.activeElement; if (!(a && $("#app").contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) { deferred = false; render(); } }, 250); });
+
+function attachUserData() {
+  unsubs.forEach(f => { try { f(); } catch (_) {} }); unsubs = [];
+  wallet = null; myBets = []; myOrders = []; openBets = []; allOrders = []; wallets = []; orderBoot = false; lastBal = null;
+  if (!me || !db) { render(); return; }
+  const uid = me.uid, warn = n => e => console.warn(n, e && e.code);
+  unsubs.push(onSnapshot(query(collection(db, "wallets"), orderBy("balance", "desc"), limit(60)), snap => {
+    wallets = snap.docs.map(d => ({ id: d.id, ...d.data() })); softRender();
+  }, warn("wallets")));
+  if (isAdmin) {
+    unsubs.push(onSnapshot(query(collection(db, "bets"), where("status", "==", "open")), snap => {
+      openBets = snap.docs.map(d => ({ id: d.id, ...d.data() })); softRender(); scheduleReconcile();
+    }, warn("bets")));
+    unsubs.push(onSnapshot(query(collection(db, "orders"), orderBy("at", "desc"), limit(100)), snap => {
+      allOrders = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      if (orderBoot && !snap.metadata.fromCache) snap.docChanges().forEach(c => { if (c.type === "added" && c.doc.data().status === "new") notifyOrder(c.doc.data()); });
+      if (!snap.metadata.fromCache) orderBoot = true;
+      softRender();
+    }, warn("orders")));
+  } else {
+    unsubs.push(onSnapshot(doc(db, "wallets", uid), snap => {
+      if (snap.exists()) {
+        const w = { id: uid, ...snap.data() };
+        if (lastBal != null && w.balance > lastBal && wallet) { const el = $("#walletChip"); if (el) { el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); } }
+        lastBal = w.balance; wallet = w;
+      } else if (!snap.metadata.fromCache && !creatingWallet) {
+        creatingWallet = true;
+        const nm = String(me.displayName || (me.email || "").split("@")[0] || "꾸꾸").trim().slice(0, 12) || "꾸꾸";
+        setDoc(doc(db, "wallets", uid), { uid, name: nm, balance: 500, createdAt: serverTimestamp() })
+          .then(() => toast("환영해요! 첫 선물로 5꾸를 받았어요."))
+          .catch(e => toast(errMsg(e, "지갑을 만들지 못했어요. Firebase 보안 규칙이 최신인지 확인해 주세요."), true))
+          .finally(() => { creatingWallet = false; });
+      }
+      softRender();
+    }, warn("wallet")));
+    let betsBoot = false;
+    unsubs.push(onSnapshot(query(collection(db, "bets"), where("uid", "==", uid)), snap => {
+      const prev = new Map(myBets.map(x => [x.id, x.status]));
+      myBets = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      if (betsBoot) {
+        const hit = myBets.filter(x => x.status === "won" && prev.get(x.id) === "open");
+        if (hit.length) { const sum = hit.reduce((a, x) => a + (x.payout || 0), 0); toast(`배팅 적중! ${fmtKku(sum)}꾸를 받았어요.`); if (!reduceMotion()) confetti(["#F3CD6B", "#FFE9A8", "#FFFFFF", "#D9A93A"], 90); }
+      }
+      if (!snap.metadata.fromCache) betsBoot = true;
+      softRender();
+    }, warn("mybets")));
+    unsubs.push(onSnapshot(query(collection(db, "orders"), where("uid", "==", uid)), snap => {
+      myOrders = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => tsMs(b.at) - tsMs(a.at)); softRender();
+    }, warn("myorders")));
+  }
+  render();
+}
+function renderHeaderBits(newOrders) {
+  const chip = $("#walletChip"), bell = $("#bellBtn");
+  chip.hidden = !(me && !isAdmin && wallet);
+  if (!chip.hidden) chip.replaceChildren(kku(wallet.balance));
+  bell.hidden = !isAdmin;
+  $("#bellN").textContent = newOrders ? String(newOrders) : "";
+  bell.classList.toggle("on", !!newOrders);
+}
+function notifyOrder(o) {
+  const msg = `${o.name || "누군가"}님이 '${o.itemName}'을(를) 샀어요 (${fmtKku(o.price)}꾸)`;
+  toast("🛒 " + msg);
+  try { if ("Notification" in window && Notification.permission === "granted") new Notification(`${state ? state.name : "GGE"} 샵 주문`, { body: msg }); } catch (_) {}
+}
+
+/* --- settlement (admin) --- */
+function settleOps(b, bout, record) {
+  const lock = state.betLock && state.betLock[bout.id];
+  for (const x of openBets.filter(x => x.boutId === bout.id)) {
+    const late = lock && tsMs(x.at) > lock;
+    let status, payout;
+    if (record.outcome === "cancel" || record.outcome === "draw" || late) { status = "refunded"; payout = x.stake; }
+    else if (record.outcome === x.side) {
+      const m = bout.odds && bout.odds[x.side] ? bout.odds[x.side].m : Math.min(2, Math.max(1, +x.m || 1));
+      status = "won"; payout = Math.round(x.stake * m);
+    } else { status = "lost"; payout = 0; }
+    if (payout) b.set(doc(db, "wallets", x.uid), { balance: increment(payout) }, { merge: true });
+    b.update(doc(db, "bets", x.id), { status, payout, resultId: record.id, settledAt: Date.now() });
+  }
+}
+function scheduleReconcile() { clearTimeout(recTimer); recTimer = setTimeout(reconcile, 2500); }
+// Bets whose bout vanished without a result (cancelled, re-booked, fighter removed) are refunded.
+async function reconcile() {
+  if (!isAdmin || !state || !confirmed) return;
+  if (busy) { scheduleReconcile(); return; }
+  const live = new Set(state.bouts.map(b => b.id));
+  const stale = openBets.filter(x => !live.has(x.boutId)).slice(0, 200);
+  if (!stale.length) return;
+  try {
+    const bt = writeBatch(db);
+    stale.forEach(x => {
+      bt.set(doc(db, "wallets", x.uid), { balance: increment(x.stake) }, { merge: true });
+      bt.update(doc(db, "bets", x.id), { status: "refunded", payout: x.stake, settledAt: Date.now() });
+    });
+    await bt.commit();
+    toast(`취소된 경기의 배팅 ${stale.length}건을 환불했어요.`);
+  } catch (e) { console.warn("reconcile", e); }
+}
+
+/* --- viewer actions --- */
+async function placeBet(b, side) {
+  if (!me || isAdmin || !wallet || betBusy) return;
+  const stake = ui.stake, o = b.odds && b.odds[side], f = fighter(b[side]);
+  if (!o) { toast("배당을 준비 중이에요. 잠시 뒤에 다시 해 주세요.", true); return; }
+  if (state.betLock && state.betLock[b.id]) { toast("이 경기는 배팅이 마감됐어요.", true); return; }
+  if (wallet.balance < stake) { toast("꾸가 부족해요.", true); return; }
+  betBusy = true; render();
+  try {
+    const wb = writeBatch(db);
+    wb.update(doc(db, "wallets", me.uid), { balance: increment(-stake) });
+    wb.set(doc(db, "bets", me.uid + "_" + b.id), { uid: me.uid, name: wallet.name, boutId: b.id, side, pick: f.name, stake, m: o.m, tier: o.t, status: "open", at: serverTimestamp() });
+    await wb.commit();
+    delete ui.pick[b.id];
+    toast(`${f.name} 선수에게 ${fmtKku(stake)}꾸를 걸었어요.`);
+  } catch (e) { toast(errMsg(e, "배팅하지 못했어요. 이미 걸었거나 꾸가 부족할 수 있어요."), true); }
+  finally { betBusy = false; render(); }
+}
+async function buyItem(id) {
+  const it = state.shop && state.shop[id];
+  if (!me || isAdmin || !wallet || !it || betBusy) return;
+  if (it.soldOut) { toast("품절된 상품이에요.", true); return; }
+  if (wallet.balance < it.price) { toast("꾸가 부족해요.", true); return; }
+  if (!confirm(`'${it.name}'을(를) ${fmtKku(it.price)}꾸에 구매할까요?\n구매하면 관리자에게 알림이 가요.`)) return;
+  betBusy = true; render();
+  try {
+    const oid = "o" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    const wb = writeBatch(db);
+    wb.update(doc(db, "wallets", me.uid), { balance: increment(-it.price) });
+    wb.set(doc(db, "orders", oid), { uid: me.uid, name: wallet.name, email: me.email || "", itemId: id, itemName: it.name, price: it.price, at: serverTimestamp(), status: "new" });
+    await wb.commit();
+    toast(`'${it.name}'을(를) 구매했어요. 관리자에게 알렸어요!`);
+    if (!reduceMotion()) confetti(["#F3CD6B", "#FFE9A8", "#FFFFFF"], 50);
+  } catch (e) { toast(errMsg(e, "구매하지 못했어요. 꾸가 부족하거나 가격이 바뀌었을 수 있어요."), true); }
+  finally { betBusy = false; render(); }
+}
+async function renameWallet(name) {
+  name = String(name || "").trim().slice(0, 20);
+  if (!name || !wallet) return;
+  try { await setDoc(doc(db, "wallets", me.uid), { name }, { merge: true }); toast("이름을 바꿨어요."); }
+  catch (e) { toast(errMsg(e, "이름을 바꾸지 못했어요."), true); }
+}
+
+/* --- views --- */
+function tierBadge(o) { return o ? h("span", { class: "odds " + o.t }, h("i", { text: TIER[o.t] }), h("b", { text: "×" + o.m.toFixed(1) })) : h("span", { class: "sub", text: "배당 준비 중" }); }
+function walletBar(showStake) {
+  if (!me) return h("div", { class: "panel kku-panel" }, h("div", null, h("b", { text: "로그인하면 5꾸를 선물로 받고 배팅할 수 있어요." }), h("p", { text: "구글 계정으로 로그인하면 돼요. 관리자가 아니어도 누구나 보기·배팅·샵 이용이 가능해요." })),
+    h("button", { class: "btn primary", onclick: doLogin, text: "구글로 로그인" }));
+  if (isAdmin) return h("div", { class: "notice" }, h("span", { text: "관리자 계정으로는 배팅하지 않아요. 경기마다 걸린 꾸와 마감 상태를 볼 수 있어요." }),
+    h("button", { class: "btn small", disabled: busy || !confirmed, onclick: () => {
+      const ids = Core.card(state, state.eventNo).list.map(b => b.id);
+      const allLocked = ids.length && ids.every(id => state.betLock && state.betLock[id]);
+      commit(Core.setBetLock(state, ids, !allLocked), null, allLocked ? "이번 이벤트 배팅을 다시 열었어요." : "이번 이벤트 배팅을 마감했어요.");
+    }, text: "이번 이벤트 배팅 마감/재개" }));
+  if (!wallet) return h("div", { class: "notice", text: "지갑을 준비하는 중이에요…" });
+  const nm = h("input", { type: "text", id: "wname", value: wallet.name, maxlength: 20, "aria-label": "닉네임" });
+  return h("div", { class: "panel kku-panel" },
+    h("div", { class: "kp-bal" }, h("div", { class: "eyebrow", text: "내 지갑" }), kku(wallet.balance, "big")),
+    h("div", { class: "kp-side" },
+      showStake ? h("div", null, h("div", { class: "eyebrow", text: "배팅 금액" }), h("div", { class: "row" }, STAKES.map(v => h("button", { class: "chip", type: "button", "aria-pressed": String(ui.stake === v), onclick: () => { ui.stake = v; render(); }, text: fmtKku(v) + "꾸" })))) : null,
+      h("form", { class: "row", onsubmit: e => { e.preventDefault(); renameWallet(nm.value); } }, nm, h("button", { class: "btn small", type: "submit", text: "닉네임 변경" }))));
+}
+function betCard(b) {
+  const my = myBets.find(x => x.boutId === b.id);
+  const lock = state.betLock && state.betLock[b.id];
+  const d = divOf(b.div), type = Core.titleType(b), sel = ui.pick[b.id];
+  const canBet = me && !isAdmin && wallet && !my && !lock;
+  const sideBtn = s => {
+    const id = b[s], f = fighter(id), o = b.odds && b.odds[s], r = Core.rankOf(state, id), stk = f.streak || 0;
+    return h("button", { class: `bet-side ${s}${my && my.side === s ? " picked" : ""}${sel === s ? " sel" : ""}`, type: "button",
+      disabled: isAdmin || !!my || !!lock || !o,
+      "aria-pressed": String(sel === s || (my && my.side === s)),
+      onclick: () => { if (!me) { doLogin(); return; } ui.pick[b.id] = sel === s ? null : s; render(); } },
+      h("span", { class: "bs-rank", text: rankWord(r) + (stk >= 2 ? ` · ${stk}연승` : stk <= -2 ? ` · ${-stk}연패` : "") }),
+      h("b", { class: "bs-name", text: f.name }),
+      h("span", { class: "bs-rec", text: recStr(f) }),
+      tierBadge(o));
+  };
+  const el = h("article", { class: "bet-card" + (type ? " title" : "") + (type === "bgg" ? " bgg" : "") },
+    h("div", { class: "bout-meta" },
+      h("span", null, type ? h("span", { class: "belt", text: Core.TITLE_LABEL[type] + " · " }) : null, `${d ? d.name : ""}`),
+      h("span", { class: "mono" }, lock ? h("span", { class: "tag out", text: "배팅 마감" }) : null, ` ${b.rounds}R`)),
+    h("div", { class: "bet-body" }, sideBtn("red"), h("div", { class: "bet-vs", text: "VS" }), sideBtn("blue")));
+  if (my) {
+    const win = Math.round(my.stake * my.m);
+    el.append(h("div", { class: "bet-note " + my.status },
+      h("span", null, `내 배팅 · ${my.pick} `, kku(my.stake), ` × ${(+my.m).toFixed(1)}`),
+      h("b", { text: my.status === "open" ? `이기면 ${fmtKku(win)}꾸` : my.status === "won" ? `적중 +${fmtKku(my.payout)}꾸` : my.status === "refunded" ? "환불됨" : "미적중" })));
+  } else if (canBet && sel) {
+    const o = b.odds[sel], win = Math.round(ui.stake * o.m), f = fighter(b[sel]);
+    el.append(h("div", { class: "bet-confirm" },
+      h("span", null, `${f.name} · `, kku(ui.stake), ` → 이기면 ${fmtKku(win)}꾸 (무승부·취소는 환불)`),
+      h("span", { class: "row" },
+        h("button", { class: "btn primary small", disabled: betBusy || wallet.balance < ui.stake, onclick: () => placeBet(b, sel), text: wallet.balance < ui.stake ? "꾸가 부족해요" : "배팅 확정" }),
+        h("button", { class: "btn small", onclick: () => { ui.pick[b.id] = null; render(); }, text: "취소" }))));
+  }
+  if (isAdmin) {
+    const bs = openBets.filter(x => x.boutId === b.id);
+    const sum = side => bs.filter(x => x.side === side).reduce((a, x) => a + x.stake, 0);
+    el.append(h("div", { class: "bet-admin" },
+      h("span", { class: "mono", text: `레드 ${bs.filter(x => x.side === "red").length}건 ${fmtKku(sum("red"))}꾸 · 블루 ${bs.filter(x => x.side === "blue").length}건 ${fmtKku(sum("blue"))}꾸` }),
+      h("button", { class: "btn small", disabled: busy || !confirmed, onclick: () => commit(Core.setBetLock(state, [b.id], !lock), null, lock ? "배팅을 다시 열었어요." : "배팅을 마감했어요."), text: lock ? "배팅 열기" : "배팅 마감" })));
+  }
+  return el;
+}
+function viewBet() {
+  const out = [h("div", { class: "sec-head" }, h("div", null, h("div", { class: "eyebrow", text: "BETTING" }), h("h2", { text: "꾸 배팅" })),
+    h("span", { class: "sub", text: "경기마다 최대 1꾸 · 이기면 1.2~2배" }))];
+  out.push(walletBar(true));
+  out.push(h("div", { class: "odds-legend" },
+    h("span", { class: "odds top" }, h("i", { text: "탑독" }), h("b", { text: "×1.2~1.3" })), h("small", { text: "순위·연승이 앞서요" }),
+    h("span", { class: "odds mid" }, h("i", { text: "중간" }), h("b", { text: "×1.6" })), h("small", { text: "비슷해요" }),
+    h("span", { class: "odds dog" }, h("i", { text: "언더독" }), h("b", { text: "×1.8~2.0" })), h("small", { text: "뒤처져요. 이기면 크게 받아요" })));
+  const evs = [...new Set(state.bouts.map(b => b.event))].sort((a, b) => a - b);
+  if (!evs.length) out.push(h("div", { class: "empty", text: "배팅할 수 있는 경기가 아직 없어요." }));
+  for (const ev of evs) {
+    const c = Core.card(state, ev);
+    out.push(h("h3", { class: "bet-ev" }, Core.eventName(state, ev), ev === state.eventNo ? h("span", { class: "tag gold", text: "이번 이벤트" }) : null));
+    out.push(h("div", { class: "bet-list" }, c.list.map(betCard)));
+  }
+  if (me && !isAdmin) {
+    out.push(h("h3", { class: "bet-ev", text: "내 배팅" }));
+    const mine = [...myBets].sort((a, b) => tsMs(b.at) - tsMs(a.at)).slice(0, 30);
+    const won = myBets.filter(x => x.status === "won").length, lost = myBets.filter(x => x.status === "lost").length;
+    if (!mine.length) out.push(h("div", { class: "empty", text: "아직 배팅 내역이 없어요." }));
+    else {
+      out.push(h("div", { class: "sub", text: `적중 ${won} · 미적중 ${lost}${won + lost ? ` · 적중률 ${Math.round(won / (won + lost) * 100)}%` : ""}` }));
+      out.push(h("div", { class: "mybets" }, mine.map(x => h("div", { class: "mybet " + x.status },
+        h("span", { class: "mb-st", text: BET_STATUS[x.status] || x.status }),
+        h("div", { class: "mb-main" }, h("b", { text: x.pick }), h("span", { class: "sub", text: ` ${TIER[x.tier] || ""} ×${(+x.m).toFixed(1)} · ${fmtTime(x.at)}` })),
+        h("span", { class: "mb-amt" }, kku(x.stake), x.status === "won" ? h("b", { class: "plus", text: ` → +${fmtKku(x.payout)}` }) : null)))));
+    }
+  }
+  if (me) {
+    out.push(h("h3", { class: "bet-ev", text: "꾸 부자 랭킹" }));
+    const top = wallets.filter(w => w.balance != null).slice(0, 10);
+    out.push(top.length ? h("div", { class: "rich" }, top.map((w, i) => h("div", { class: "rich-row" + (me && w.id === me.uid ? " me" : "") },
+      h("span", { class: "rn", text: String(i + 1) }), h("span", { class: "rname", text: w.name }), kku(w.balance)))) : h("div", { class: "empty", text: "아직 지갑이 없어요." }));
+  }
+  return out;
+}
+function viewShop() {
+  const out = [h("div", { class: "sec-head" }, h("div", null, h("div", { class: "eyebrow", text: "SHOP" }), h("h2", { text: "꾸 샵" })),
+    h("span", { class: "sub", text: "산 상품은 관리자에게 바로 알림이 가요" }))];
+  out.push(walletBar(false));
+  const items = Object.entries(state.shop || {}).sort((a, b) => (a[1].price - b[1].price) || (a[1].at - b[1].at));
+  if (!items.length) out.push(h("div", { class: "empty", text: isAdmin ? "아직 상품이 없어요. 관리 탭의 '샵 관리'에서 추가해 보세요." : "아직 상품이 준비되지 않았어요." }));
+  else out.push(h("div", { class: "shop-grid" }, items.map(([id, it]) => {
+    const afford = wallet && wallet.balance >= it.price;
+    return h("article", { class: "shop-item" + (it.soldOut ? " out" : "") },
+      h("div", { class: "si-top" }, h("span", { class: "si-coin", "aria-hidden": "true", text: "꾸" }), kku(it.price, "big")),
+      h("h3", { text: it.name }), it.desc ? h("p", { text: it.desc }) : null,
+      h("button", { class: "btn" + (afford && !it.soldOut ? " primary" : ""), disabled: isAdmin || betBusy || it.soldOut || (me && wallet && !afford), onclick: () => { if (!me) doLogin(); else buyItem(id); },
+        text: it.soldOut ? "품절" : !me ? "로그인하고 구매" : isAdmin ? "관리자는 구매할 수 없어요" : !wallet ? "…" : afford ? "구매하기" : "꾸가 부족해요" }));
+  })));
+  if (me && !isAdmin) {
+    out.push(h("h3", { class: "bet-ev", text: "내 구매 내역" }));
+    out.push(myOrders.length ? h("div", { class: "mybets" }, myOrders.slice(0, 30).map(o => h("div", { class: "mybet " + (o.status === "done" ? "won" : o.status === "refunded" ? "refunded" : "open") },
+      h("span", { class: "mb-st", text: o.status === "done" ? "처리 완료" : o.status === "refunded" ? "환불됨" : "처리 대기" }),
+      h("div", { class: "mb-main" }, h("b", { text: o.itemName }), h("span", { class: "sub", text: " " + fmtTime(o.at) })), kku(o.price))))
+      : h("div", { class: "empty", text: "아직 구매한 상품이 없어요." }));
+  }
+  return out;
+}
+
+/* --- admin panels --- */
+async function runBatch(fn, ok, fail) {
+  if (!isAdmin || busy) return;
+  busy = true; render();
+  try { const b = writeBatch(db); fn(b); await b.commit(); if (ok) toast(ok); }
+  catch (e) { toast(errMsg(e, fail || "저장하지 못했어요."), true); }
+  finally { busy = false; render(); }
+}
+function ordersPanel() {
+  const pend = allOrders.filter(o => o.status === "new");
+  const canNotify = "Notification" in window && Notification.permission === "default";
+  const row = o => h("div", { class: "ord-row" + (o.status === "new" ? " new" : "") },
+    h("div", { class: "ord-main" }, h("b", { text: o.itemName }), " ", kku(o.price),
+      h("div", { class: "sub", text: `${o.name || "?"} · ${o.email || ""} · ${fmtTime(o.at)}` })),
+    o.status === "new" ? h("div", { class: "row" },
+      h("button", { class: "btn small primary", disabled: busy, onclick: () => runBatch(b => b.update(doc(db, "orders", o.id), { status: "done", doneAt: Date.now() }), "처리 완료로 표시했어요."), text: "처리 완료" }),
+      h("button", { class: "btn small danger", disabled: busy, onclick: () => { if (confirm(`${o.name}님에게 ${fmtKku(o.price)}꾸를 돌려줄까요?`)) runBatch(b => { b.update(doc(db, "orders", o.id), { status: "refunded", doneAt: Date.now() }); b.set(doc(db, "wallets", o.uid), { balance: increment(o.price) }, { merge: true }); }, "환불했어요."); }, text: "환불" }))
+      : h("span", { class: "tag " + (o.status === "done" ? "gold" : "mut"), text: o.status === "done" ? "처리 완료" : "환불됨" }));
+  return h("div", { class: "panel", id: "orders-panel" },
+    h("h3", null, "구매 알림 ", pend.length ? h("span", { class: "tag out", text: `새 주문 ${pend.length}` }) : null),
+    h("p", { text: "누가 샵에서 상품을 사면 여기에 쌓이고, 사이트를 켜 두었으면 화면 알림도 떠요. 상품을 전달한 뒤 '처리 완료'를 눌러 주세요." }),
+    canNotify ? h("div", { class: "row" }, h("button", { class: "btn small", onclick: () => Notification.requestPermission().then(() => render()), text: "브라우저 알림 켜기" })) : null,
+    allOrders.length ? h("div", { class: "ord-list" }, allOrders.slice(0, 30).map(row)) : h("div", { class: "sub", text: "아직 주문이 없어요." }));
+}
+function shopAdminPanel() {
+  const nm = h("input", { type: "text", id: "si-name", maxlength: 40, placeholder: "예: 닉네임 변경권" });
+  const ds = h("input", { type: "text", id: "si-desc", maxlength: 200, placeholder: "설명 (선택)" });
+  const pr = h("input", { type: "number", id: "si-price", min: 0.05, step: 0.05, value: 1 });
+  const items = Object.entries(state.shop || {}).sort((a, b) => a[1].at - b[1].at);
+  const row = ([id, it]) => {
+    const n = h("input", { type: "text", maxlength: 40, value: it.name, "aria-label": "이름" }), d = h("input", { type: "text", maxlength: 200, value: it.desc || "", "aria-label": "설명" });
+    const p = h("input", { type: "number", min: 0.05, step: 0.05, value: it.price / 100, "aria-label": "가격" });
+    const save = patch => { try { commit(Core.updateShopItem(state, id, Object.assign({ name: n.value, desc: d.value, price: Math.round(+p.value * 100), soldOut: it.soldOut }, patch)), null, "상품을 저장했어요."); } catch (e) { toast(e.message, true); } };
+    return h("div", { class: "shop-edit" }, h("div", { class: "se-fields" }, n, d, p),
+      h("div", { class: "row" }, h("button", { class: "btn small", disabled: busy || !confirmed, onclick: () => save({}), text: "저장" }),
+        h("button", { class: "btn small", "aria-pressed": String(!!it.soldOut), disabled: busy || !confirmed, onclick: () => save({ soldOut: !it.soldOut }), text: it.soldOut ? "품절 해제" : "품절로 표시" }),
+        h("button", { class: "btn small danger", disabled: busy || !confirmed, onclick: () => { if (confirm(`'${it.name}' 상품을 지울까요?`)) commit(Core.removeShopItem(state, id), null, "상품을 지웠어요."); }, text: "삭제" })));
+  };
+  return h("div", { class: "panel" }, h("h3", { text: "샵 관리" }),
+    h("p", { text: "가격은 꾸 단위예요(0.05 단위). 수량 제한은 따로 없어서, 다 팔렸으면 '품절로 표시'를 눌러 주세요." }),
+    h("form", { class: "shop-add", onsubmit: e => { e.preventDefault(); try { commit(Core.addShopItem(state, { name: nm.value, desc: ds.value, price: Math.round(+pr.value * 100) }), null, "상품을 추가했어요."); } catch (err) { toast(err.message, true); } } },
+      field("이름", nm), field("설명", ds), field("가격 (꾸)", pr), h("button", { class: "btn primary", type: "submit", disabled: busy || !confirmed, text: "상품 추가" })),
+    items.length ? h("div", { class: "shop-edits" }, items.map(row)) : h("div", { class: "sub", text: "아직 상품이 없어요." }),
+    !items.length ? h("div", { class: "row" }, h("button", { class: "btn small", disabled: busy || !confirmed, onclick: () => {
+      try { let s2 = state; [["프로필 칭호 변경권", "다음 이벤트까지 내 이름 옆에 붙일 칭호를 정해 줘요.", 300], ["메인 이벤트 선수 투표권", "다음 이벤트에서 보고 싶은 선수를 한 명 추천해요.", 500], ["꾸꾸 굿즈 추첨권", "GGE 굿즈 추첨에 참여해요.", 800]].forEach(([name, desc, price]) => { s2 = Core.addShopItem(s2, { name, desc, price }); }); commit(s2, null, "예시 상품 3개를 넣었어요."); } catch (e) { toast(e.message, true); }
+    }, text: "예시 상품 3개 넣기" })) : null);
+}
+function walletsPanel() {
+  const list = wallets.slice(0, 40);
+  const row = w => {
+    const amt = h("input", { type: "number", step: 0.05, value: 1, "aria-label": `${w.name} 지급 금액`, class: "gift-amt" });
+    const give = sign => { const v = Math.round(+amt.value * 100) * sign; if (!v || (w.balance + v) < 0) { toast("금액을 확인해 주세요.", true); return; }
+      runBatch(b => b.set(doc(db, "wallets", w.id), { balance: increment(v) }, { merge: true }), `${w.name}님 지갑을 ${fmtKku(Math.abs(v))}꾸 ${sign > 0 ? "채웠어요" : "줄였어요"}.`); };
+    return h("div", { class: "wal-row" }, h("span", { class: "rname", text: w.name }), kku(w.balance), amt,
+      h("button", { class: "btn small", disabled: busy, onclick: () => give(1), text: "지급" }), h("button", { class: "btn small danger", disabled: busy, onclick: () => give(-1), text: "차감" }));
+  };
+  return h("div", { class: "panel" }, h("h3", { text: "꾸 지갑 관리" }),
+    h("p", { text: "로그인한 사람마다 지갑이 하나씩 생기고 5꾸로 시작해요. 이벤트 보상 등으로 꾸를 직접 줄 수도 있어요." }),
+    list.length ? h("div", { class: "wal-list" }, list.map(row)) : h("div", { class: "sub", text: "아직 지갑이 없어요." }));
+}
+
 /* ---------- Data (Firebase) ---------- */
 const stripPhoto = st => { const c = Core.clone(st); Object.values(c.fighters || {}).forEach(f => { delete f.photo; }); return c; };
 async function commit(next, record, msg, extra) {
@@ -2170,12 +2650,26 @@ function submit(boutId, outcome) {
     ui.open = null; delete ui.outcome[boutId];
     const msg = outcome === "cancel" ? "경기를 취소했어요. 두 선수는 다른 상대와 다시 묶여요."
       : record.newChamp ? "새 챔피언이 탄생했어요. 랭킹과 대진을 갱신했어요." : "결과를 반영했어요. 랭킹과 대진을 갱신했어요.";
-    commit(next, record, msg).then(ok => { if (ok) celebrate(record, () => { if (record.outcome !== "cancel") openComposer(record); }); });
+    const nBets = openBets.filter(x => x.boutId === boutId).length;
+    commit(next, record, msg + (nBets ? ` 배팅 ${nBets}건도 정산했어요.` : ""), nBets ? bt => settleOps(bt, b, record) : null)
+      .then(ok => { if (ok) celebrate(record, () => { if (record.outcome !== "cancel") openComposer(record); }); });
   } catch (e) { toast(e.message || "처리하지 못했어요.", true); }
 }
-function undo(r) {
+async function undo(r) {
   if (!r.prev) return;
-  commit(r.prev, null, "마지막 결과를 되돌렸어요.", b => b.delete(doc(db, "results", r.id)));
+  let settled = [];
+  try {
+    const sn = await getDocs(query(collection(db, "bets"), where("resultId", "==", r.id)));
+    settled = sn.docs.map(d => ({ id: d.id, ...d.data() }));
+  } catch (e) { toast("이 경기의 배팅 내역을 확인하지 못해서 되돌리지 않았어요.", true); return; }
+  commit(r.prev, null, "마지막 결과를 되돌렸어요." + (settled.length ? ` 배팅 ${settled.length}건은 다시 대기 상태가 돼요.` : ""), b => {
+    b.delete(doc(db, "results", r.id));
+    settled.forEach(x => {
+      const back = x.status === "won" || x.status === "refunded" ? (x.payout || 0) : 0;
+      if (back) b.set(doc(db, "wallets", x.uid), { balance: increment(-back) }, { merge: true });
+      b.update(doc(db, "bets", x.id), { status: "open", payout: deleteField(), resultId: deleteField(), settledAt: deleteField() });
+    });
+  });
 }
 // Import league data from a JSON file ({league, results}).
 function importPanel(first) {
@@ -2219,16 +2713,19 @@ function start() {
   });
   onAuthStateChanged(auth, u => {
     const email = u && u.email ? u.email.toLowerCase() : "";
+    me = u || null;
     isAdmin = !!email && email === String(ADMIN_EMAIL).trim().toLowerCase();
-    btn.textContent = u ? (isAdmin ? "로그아웃" : "로그아웃 (관리자 아님)") : "관리자 로그인";
-    if (u && !isAdmin) toast("이 계정은 관리자가 아니에요. 보기만 할 수 있어요.", true);
+    btn.textContent = u ? "로그아웃" : "로그인";
+    attachUserData();
     setTab(location.hash.slice(1) || ui.tab);
   });
+  $("#bellBtn").addEventListener("click", () => { location.hash = "#admin"; setTimeout(() => { const p = document.getElementById("orders-panel"); if (p) p.scrollIntoView({ behavior: "smooth", block: "start" }); }, 150); });
   const timer = setTimeout(() => { if (!confirmed) { loadFailed = true; render(); } }, 10000);
   onSnapshot(doc(db, "league", "main"), snap => {
     if (!snap.metadata.fromCache) { confirmed = true; loadFailed = false; clearTimeout(timer); }
     state = snap.exists() ? snap.data() : null;
     render();
+    if (isAdmin && confirmed && state) { scheduleReconcile(); fixOdds(); }
   }, () => { clearTimeout(timer); loadFailed = true; render(); });
   onSnapshot(query(collection(db, "results"), orderBy("at", "desc"), limit(40)), snap => {
     results = snap.docs.map(d => d.data()); render();
