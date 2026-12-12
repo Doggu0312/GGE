@@ -1567,9 +1567,9 @@ const slotLabel = { main: "메인 이벤트", coMain: "코메인 이벤트" };
 const escXml = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 // Championship belt drawn in SVG: embossed leather strap, jeweled side plates, a spiked medallion with a laurel wreath.
 const BELT_TONES = {
-  gold: { plate: ["#FFF7D6", "#FFE08A", "#E2A92A", "#8A5A0A"], trim: ["#FFFFFF", "#FFEFB0", "#D9A93A", "#7A4E08"], leather: ["#3A281B", "#1D130D", "#0E0805"], core: ["#E0304A", "#8E1428", "#3A0711"], text: "#FFF3C4", gemL: "#E0243D", gemR: "#2F6BFF", glow: "rgba(255,200,70,.85)", rim: "#7A4E08" },
-  silver: { plate: ["#FFFFFF", "#EEF1F5", "#A9B2BF", "#566070"], trim: ["#FFFFFF", "#F4F6F9", "#B8C0CB", "#5E6672"], leather: ["#232A38", "#131824", "#090C13"], core: ["#5C8BFF", "#23439E", "#0E1F57"], text: "#FFFFFF", gemL: "#E0243D", gemR: "#2F6BFF", glow: "rgba(200,215,240,.8)", rim: "#4C5563" },
-  bgg: { plate: ["#8B93A1", "#444A55", "#1A1D23", "#050607"], trim: ["#FFF1B8", "#F3CD6B", "#D19A25", "#6E4608"], leather: ["#3A0C14", "#1C0509", "#0B0204"], core: ["#FF5B3A", "#B3101F", "#2A0206"], text: "#FFE49A", gemL: "#FF2A44", gemR: "#FF7A1A", glow: "rgba(255,60,50,.9)", rim: "#C48A1C" },
+  gold: { plate: ["#FFF7D6", "#FFE08A", "#E2A92A", "#8A5A0A"], trim: ["#FFFFFF", "#FFEFB0", "#D9A93A", "#7A4E08"], leather: ["#8A6218", "#5A3C0A", "#2E1D04"], core: ["#FFF6CC", "#F0C24A", "#A8730F"], text: "#4A2A02", tstroke: "#FFF3C4", star: "#8A4B05", gemL: "#FFC247", gemR: "#FFF1B8", gemD: ["#6A3A02", "#7A5A0A"], glow: "rgba(255,196,60,.95)", rim: "#7A4E08" },
+  silver: { plate: ["#FFFFFF", "#EEF1F5", "#A9B2BF", "#566070"], trim: ["#FFFFFF", "#F4F6F9", "#B8C0CB", "#5E6672"], leather: ["#232A38", "#131824", "#090C13"], core: ["#5C8BFF", "#23439E", "#0E1F57"], text: "#FFFFFF", tstroke: "#0E1F57", star: "#FFE8A0", gemL: "#E0243D", gemR: "#2F6BFF", gemD: ["#2A0208", "#06133A"], glow: "rgba(200,215,240,.8)", rim: "#4C5563" },
+  bgg: { plate: ["#8B93A1", "#444A55", "#1A1D23", "#050607"], trim: ["#FFF1B8", "#F3CD6B", "#D19A25", "#6E4608"], leather: ["#3A0C14", "#1C0509", "#0B0204"], core: ["#FF5B3A", "#B3101F", "#2A0206"], text: "#FFE49A", tstroke: "#2A0206", star: "#FFE49A", gemL: "#FF2A44", gemR: "#FF7A1A", gemD: ["#2A0208", "#3A1200"], glow: "rgba(255,60,50,.9)", rim: "#C48A1C" },
 };
 let beltSeq = 0;
 function beltSvg(kind) {
@@ -1611,8 +1611,8 @@ function beltSvg(kind) {
     <linearGradient id="tr${n}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${T.trim[0]}"/><stop offset=".3" stop-color="${T.trim[1]}"/><stop offset=".65" stop-color="${T.trim[2]}"/><stop offset="1" stop-color="${T.trim[3]}"/></linearGradient>
     <linearGradient id="lt${n}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${T.leather[0]}"/><stop offset=".5" stop-color="${T.leather[1]}"/><stop offset="1" stop-color="${T.leather[2]}"/></linearGradient>
     <radialGradient id="co${n}" cx=".5" cy=".38" r=".75"><stop offset="0" stop-color="${T.core[0]}"/><stop offset=".6" stop-color="${T.core[1]}"/><stop offset="1" stop-color="${T.core[2]}"/></radialGradient>
-    <radialGradient id="gl${n}" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="${T.gemL}"/><stop offset="1" stop-color="#2A0208"/></radialGradient>
-    <radialGradient id="gr${n}" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="${T.gemR}"/><stop offset="1" stop-color="${bgg ? "#3A1200" : "#06133A"}"/></radialGradient>
+    <radialGradient id="gl${n}" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="${T.gemL}"/><stop offset="1" stop-color="${T.gemD[0]}"/></radialGradient>
+    <radialGradient id="gr${n}" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="${T.gemR}"/><stop offset="1" stop-color="${T.gemD[1]}"/></radialGradient>
     <radialGradient id="gw${n}" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#fff"/><stop offset=".4" stop-color="#E7F3FF"/><stop offset="1" stop-color="#7C9CC8"/></radialGradient>
     <linearGradient id="fl${n}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#C8101F"/><stop offset=".55" stop-color="#FF6A1A"/><stop offset="1" stop-color="#FFD25A"/></linearGradient>
     <pattern id="pt${n}" width="9" height="9" patternUnits="userSpaceOnUse"><path d="M4.5 0 L9 4.5 L4.5 9 L0 4.5Z" fill="none" stroke="${T.trim[2]}" stroke-opacity=".22" stroke-width=".7"/></pattern>
@@ -1637,10 +1637,10 @@ function beltSvg(kind) {
   <circle cx="150" cy="60" r="33" fill="url(#co${n})" stroke="url(#tr${n})" stroke-width="2.2"/>
   <ellipse cx="141" cy="43" rx="15" ry="6" fill="#fff" fill-opacity=".16" transform="rotate(-18 141 43)"/>
   <g fill="url(#tr${n})" stroke="${T.rim}" stroke-width=".35">${leaves}</g>
-  <path d="M150 24.5 l3.1 6.7 7.2 .8 -5.4 4.9 1.5 7.1 -6.4-3.6 -6.4 3.6 1.5-7.1 -5.4-4.9 7.2-.8z" transform="translate(0 -3) scale(1 1)" fill="${bgg ? "#FFE49A" : "#FFE8A0"}" stroke="${T.rim}" stroke-width=".5"/>
-  <text x="150" y="${bgg ? 66 : 65}" text-anchor="middle" font-family="'Black Han Sans','Noto Sans KR',sans-serif" font-size="${fs}" fill="${T.text}" stroke="${T.leather[2]}" stroke-width=".7" paint-order="stroke"${tl}>${label}</text>
+  <path d="M150 24.5 l3.1 6.7 7.2 .8 -5.4 4.9 1.5 7.1 -6.4-3.6 -6.4 3.6 1.5-7.1 -5.4-4.9 7.2-.8z" transform="translate(0 -3) scale(1 1)" fill="${T.star}" stroke="${T.rim}" stroke-width=".5"/>
+  <text x="150" y="${bgg ? 66 : 65}" text-anchor="middle" font-family="'Black Han Sans','Noto Sans KR',sans-serif" font-size="${fs}" fill="${T.text}" stroke="${T.tstroke}" stroke-width=".9" paint-order="stroke"${tl}>${label}</text>
   <g><path d="M104 83 h92 l-5 7 5 7 h-92 l5-7z" fill="url(#tr${n})" stroke="${T.rim}" stroke-width="1"/><path d="M104 83 l-5 7 5 7 -7 -3.5z M196 83 l5 7 -5 7 7-3.5z" fill="${T.trim[3]}" fill-opacity=".5"/>
-    <text x="150" y="93.2" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-weight="700" font-size="7.4" letter-spacing="2.2" fill="${T.leather[2]}">${sub}</text></g>
+    <text x="150" y="93.2" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-weight="700" font-size="7.4" letter-spacing="2.2" fill="${kind === "gold" ? "#4A2A02" : T.leather[2]}">${sub}</text></g>
   ${gem(150, 12, 4.4, "", "gw")}${gem(106, 60, 5, "", "gl")}${gem(194, 60, 5, "", "gr")}${gem(150, 108, 4, "", "gw")}
   ${mo ? `<g clip-path="url(#cp${n})"><rect x="-90" y="-20" width="48" height="170" fill="url(#sh${n})" transform="skewX(-22)"><animate attributeName="x" values="-90;390;390" keyTimes="0;.4;1" dur="4.2s" begin="${((n % 5) * 0.37).toFixed(2)}s" repeatCount="indefinite"/></rect></g>` : ""}
   ${twinkle(150, 12, 7, 3.1, (n % 4) * .4)}${twinkle(106, 60, 6, 3.6, 1.1)}${twinkle(194, 60, 6, 3.3, 1.9)}${twinkle(30, 52, 5, 4, .6)}${twinkle(270, 68, 5, 3.8, 2.4)}${twinkle(150, 100, 5, 4.4, 2.9)}
